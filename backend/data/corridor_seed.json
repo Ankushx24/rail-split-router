@@ -1,0 +1,4005 @@
+{
+  "data_source": "simulated_corridor_seed",
+  "disclaimer": "Static corridor dataset with simulated availability and delay parameters for routing algorithm development and testing.",
+  "seed": 42,
+  "corridor_name": "Delhi\u2013Patna\u2013Howrah Mainline & Bhagalpur Loop",
+  "stations": [
+    {
+      "code": "NDLS",
+      "name": "New Delhi",
+      "state": "Delhi",
+      "zone": "NR",
+      "branch": "delhi_hub",
+      "is_junction": true,
+      "km_marker": 0
+    },
+    {
+      "code": "ANVT",
+      "name": "Anand Vihar Terminal",
+      "state": "Delhi",
+      "zone": "NR",
+      "branch": "delhi_hub",
+      "is_junction": false,
+      "km_marker": 13
+    },
+    {
+      "code": "GZB",
+      "name": "Ghaziabad Junction",
+      "state": "Uttar Pradesh",
+      "zone": "NR",
+      "branch": "mainline",
+      "is_junction": true,
+      "km_marker": 25
+    },
+    {
+      "code": "ALJN",
+      "name": "Aligarh Junction",
+      "state": "Uttar Pradesh",
+      "zone": "NCR",
+      "branch": "mainline",
+      "is_junction": true,
+      "km_marker": 132
+    },
+    {
+      "code": "TDL",
+      "name": "Tundla Junction",
+      "state": "Uttar Pradesh",
+      "zone": "NCR",
+      "branch": "mainline",
+      "is_junction": true,
+      "km_marker": 209
+    },
+    {
+      "code": "ETW",
+      "name": "Etawah Junction",
+      "state": "Uttar Pradesh",
+      "zone": "NCR",
+      "branch": "mainline",
+      "is_junction": true,
+      "km_marker": 301
+    },
+    {
+      "code": "CNB",
+      "name": "Kanpur Central",
+      "state": "Uttar Pradesh",
+      "zone": "NCR",
+      "branch": "mainline",
+      "is_junction": true,
+      "km_marker": 440
+    },
+    {
+      "code": "PRYJ",
+      "name": "Prayagraj Junction",
+      "state": "Uttar Pradesh",
+      "zone": "NCR",
+      "branch": "mainline",
+      "is_junction": true,
+      "km_marker": 635
+    },
+    {
+      "code": "DDU",
+      "name": "Pt. Deen Dayal Upadhyaya Junction",
+      "state": "Uttar Pradesh",
+      "zone": "ECR",
+      "branch": "mainline",
+      "is_junction": true,
+      "km_marker": 786
+    },
+    {
+      "code": "BXR",
+      "name": "Buxar",
+      "state": "Bihar",
+      "zone": "ECR",
+      "branch": "mainline",
+      "is_junction": false,
+      "km_marker": 880
+    },
+    {
+      "code": "ARA",
+      "name": "Ara Junction",
+      "state": "Bihar",
+      "zone": "ECR",
+      "branch": "mainline",
+      "is_junction": true,
+      "km_marker": 949
+    },
+    {
+      "code": "PNBE",
+      "name": "Patna Junction",
+      "state": "Bihar",
+      "zone": "ECR",
+      "branch": "mainline",
+      "is_junction": true,
+      "km_marker": 998
+    },
+    {
+      "code": "MKA",
+      "name": "Mokama",
+      "state": "Bihar",
+      "zone": "ECR",
+      "branch": "mainline",
+      "is_junction": true,
+      "km_marker": 1087
+    },
+    {
+      "code": "KIUL",
+      "name": "Kiul Junction",
+      "state": "Bihar",
+      "zone": "ECR",
+      "branch": "mainline",
+      "is_junction": true,
+      "km_marker": 1121
+    },
+    {
+      "code": "JAJ",
+      "name": "Jhajha",
+      "state": "Bihar",
+      "zone": "ECR",
+      "branch": "mainline",
+      "is_junction": false,
+      "km_marker": 1175
+    },
+    {
+      "code": "JSME",
+      "name": "Jasidih Junction",
+      "state": "Jharkhand",
+      "zone": "ER",
+      "branch": "mainline",
+      "is_junction": true,
+      "km_marker": 1219
+    },
+    {
+      "code": "ASN",
+      "name": "Asansol Junction",
+      "state": "West Bengal",
+      "zone": "ER",
+      "branch": "mainline",
+      "is_junction": true,
+      "km_marker": 1330
+    },
+    {
+      "code": "DGR",
+      "name": "Durgapur",
+      "state": "West Bengal",
+      "zone": "ER",
+      "branch": "mainline",
+      "is_junction": false,
+      "km_marker": 1372
+    },
+    {
+      "code": "JMP",
+      "name": "Jamalpur Junction",
+      "state": "Bihar",
+      "zone": "ER",
+      "branch": "loop",
+      "is_junction": true,
+      "km_marker": 1166
+    },
+    {
+      "code": "BGP",
+      "name": "Bhagalpur Junction",
+      "state": "Bihar",
+      "zone": "ER",
+      "branch": "loop",
+      "is_junction": true,
+      "km_marker": 1219
+    },
+    {
+      "code": "SBG",
+      "name": "Sahibganj Junction",
+      "state": "Jharkhand",
+      "zone": "ER",
+      "branch": "loop",
+      "is_junction": true,
+      "km_marker": 1293
+    },
+    {
+      "code": "MLDT",
+      "name": "Malda Town",
+      "state": "West Bengal",
+      "zone": "ER",
+      "branch": "loop",
+      "is_junction": true,
+      "km_marker": 1388
+    },
+    {
+      "code": "BWN",
+      "name": "Barddhaman Junction",
+      "state": "West Bengal",
+      "zone": "ER",
+      "branch": "eastern_hub",
+      "is_junction": true,
+      "km_marker": 1435
+    },
+    {
+      "code": "HWH",
+      "name": "Howrah Junction",
+      "state": "West Bengal",
+      "zone": "ER",
+      "branch": "eastern_hub",
+      "is_junction": true,
+      "km_marker": 1530
+    }
+  ],
+  "trains": [
+    {
+      "train_no": "12310",
+      "name": "Tejas Rajdhani Express",
+      "train_type": "Rajdhani",
+      "days_of_run": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat",
+        "Sun"
+      ],
+      "classes": [
+        "3A",
+        "2A"
+      ],
+      "stops": [
+        {
+          "station_code": "NDLS",
+          "arrival_min": 1030,
+          "departure_min": 1030,
+          "day_offset": 0,
+          "halt_min": 0,
+          "distance_km": 0
+        },
+        {
+          "station_code": "CNB",
+          "arrival_min": 1351,
+          "departure_min": 1359,
+          "day_offset": 0,
+          "halt_min": 8,
+          "distance_km": 440
+        },
+        {
+          "station_code": "PRYJ",
+          "arrival_min": 56,
+          "departure_min": 61,
+          "day_offset": 1,
+          "halt_min": 5,
+          "distance_km": 635
+        },
+        {
+          "station_code": "DDU",
+          "arrival_min": 169,
+          "departure_min": 174,
+          "day_offset": 1,
+          "halt_min": 5,
+          "distance_km": 786
+        },
+        {
+          "station_code": "PNBE",
+          "arrival_min": 313,
+          "departure_min": 313,
+          "day_offset": 1,
+          "halt_min": 0,
+          "distance_km": 998
+        }
+      ],
+      "delay_profile": {
+        "normal": {
+          "median_min": 13,
+          "p90_min": 24
+        },
+        "fog": {
+          "median_min": 72,
+          "p90_min": 164
+        }
+      }
+    },
+    {
+      "train_no": "12302",
+      "name": "Howrah Rajdhani Express (Via Patna)",
+      "train_type": "Rajdhani",
+      "days_of_run": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sun"
+      ],
+      "classes": [
+        "3A",
+        "2A"
+      ],
+      "stops": [
+        {
+          "station_code": "NDLS",
+          "arrival_min": 1010,
+          "departure_min": 1010,
+          "day_offset": 0,
+          "halt_min": 0,
+          "distance_km": 0
+        },
+        {
+          "station_code": "CNB",
+          "arrival_min": 1345,
+          "departure_min": 1350,
+          "day_offset": 0,
+          "halt_min": 5,
+          "distance_km": 440
+        },
+        {
+          "station_code": "PRYJ",
+          "arrival_min": 49,
+          "departure_min": 54,
+          "day_offset": 1,
+          "halt_min": 5,
+          "distance_km": 635
+        },
+        {
+          "station_code": "DDU",
+          "arrival_min": 170,
+          "departure_min": 175,
+          "day_offset": 1,
+          "halt_min": 5,
+          "distance_km": 786
+        },
+        {
+          "station_code": "PNBE",
+          "arrival_min": 321,
+          "departure_min": 331,
+          "day_offset": 1,
+          "halt_min": 10,
+          "distance_km": 998
+        },
+        {
+          "station_code": "ASN",
+          "arrival_min": 566,
+          "departure_min": 571,
+          "day_offset": 1,
+          "halt_min": 5,
+          "distance_km": 1330
+        },
+        {
+          "station_code": "HWH",
+          "arrival_min": 715,
+          "departure_min": 715,
+          "day_offset": 1,
+          "halt_min": 0,
+          "distance_km": 1530
+        }
+      ],
+      "delay_profile": {
+        "normal": {
+          "median_min": 9,
+          "p90_min": 47
+        },
+        "fog": {
+          "median_min": 35,
+          "p90_min": 207
+        }
+      }
+    },
+    {
+      "train_no": "12306",
+      "name": "New Delhi - Howrah Rajdhani (Via Jhajha)",
+      "train_type": "Rajdhani",
+      "days_of_run": [
+        "Sat"
+      ],
+      "classes": [
+        "3A",
+        "2A"
+      ],
+      "stops": [
+        {
+          "station_code": "NDLS",
+          "arrival_min": 1015,
+          "departure_min": 1015,
+          "day_offset": 0,
+          "halt_min": 0,
+          "distance_km": 0
+        },
+        {
+          "station_code": "CNB",
+          "arrival_min": 1298,
+          "departure_min": 1306,
+          "day_offset": 0,
+          "halt_min": 8,
+          "distance_km": 440
+        },
+        {
+          "station_code": "PRYJ",
+          "arrival_min": 0,
+          "departure_min": 5,
+          "day_offset": 1,
+          "halt_min": 5,
+          "distance_km": 635
+        },
+        {
+          "station_code": "DDU",
+          "arrival_min": 110,
+          "departure_min": 118,
+          "day_offset": 1,
+          "halt_min": 8,
+          "distance_km": 786
+        },
+        {
+          "station_code": "PNBE",
+          "arrival_min": 268,
+          "departure_min": 276,
+          "day_offset": 1,
+          "halt_min": 8,
+          "distance_km": 998
+        },
+        {
+          "station_code": "KIUL",
+          "arrival_min": 363,
+          "departure_min": 368,
+          "day_offset": 1,
+          "halt_min": 5,
+          "distance_km": 1121
+        },
+        {
+          "station_code": "JAJ",
+          "arrival_min": 402,
+          "departure_min": 407,
+          "day_offset": 1,
+          "halt_min": 5,
+          "distance_km": 1175
+        },
+        {
+          "station_code": "JSME",
+          "arrival_min": 436,
+          "departure_min": 441,
+          "day_offset": 1,
+          "halt_min": 5,
+          "distance_km": 1219
+        },
+        {
+          "station_code": "ASN",
+          "arrival_min": 511,
+          "departure_min": 521,
+          "day_offset": 1,
+          "halt_min": 10,
+          "distance_km": 1330
+        },
+        {
+          "station_code": "BWN",
+          "arrival_min": 591,
+          "departure_min": 596,
+          "day_offset": 1,
+          "halt_min": 5,
+          "distance_km": 1435
+        },
+        {
+          "station_code": "HWH",
+          "arrival_min": 663,
+          "departure_min": 663,
+          "day_offset": 1,
+          "halt_min": 0,
+          "distance_km": 1530
+        }
+      ],
+      "delay_profile": {
+        "normal": {
+          "median_min": 11,
+          "p90_min": 24
+        },
+        "fog": {
+          "median_min": 70,
+          "p90_min": 147
+        }
+      }
+    },
+    {
+      "train_no": "22436",
+      "name": "New Delhi - Prayagraj Vande Bharat",
+      "train_type": "Vande Bharat",
+      "days_of_run": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Fri",
+        "Sat",
+        "Sun"
+      ],
+      "classes": [
+        "CC"
+      ],
+      "stops": [
+        {
+          "station_code": "NDLS",
+          "arrival_min": 360,
+          "departure_min": 360,
+          "day_offset": 0,
+          "halt_min": 0,
+          "distance_km": 0
+        },
+        {
+          "station_code": "CNB",
+          "arrival_min": 639,
+          "departure_min": 642,
+          "day_offset": 0,
+          "halt_min": 3,
+          "distance_km": 440
+        },
+        {
+          "station_code": "PRYJ",
+          "arrival_min": 767,
+          "departure_min": 767,
+          "day_offset": 0,
+          "halt_min": 0,
+          "distance_km": 635
+        }
+      ],
+      "delay_profile": {
+        "normal": {
+          "median_min": 4,
+          "p90_min": 19
+        },
+        "fog": {
+          "median_min": 39,
+          "p90_min": 122
+        }
+      }
+    },
+    {
+      "train_no": "12394",
+      "name": "Sampoorna Kranti Express",
+      "train_type": "Superfast",
+      "days_of_run": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat",
+        "Sun"
+      ],
+      "classes": [
+        "SL",
+        "3A",
+        "2A"
+      ],
+      "stops": [
+        {
+          "station_code": "NDLS",
+          "arrival_min": 1050,
+          "departure_min": 1050,
+          "day_offset": 0,
+          "halt_min": 0,
+          "distance_km": 0
+        },
+        {
+          "station_code": "CNB",
+          "arrival_min": 1388,
+          "departure_min": 1393,
+          "day_offset": 0,
+          "halt_min": 5,
+          "distance_km": 440
+        },
+        {
+          "station_code": "PRYJ",
+          "arrival_min": 115,
+          "departure_min": 127,
+          "day_offset": 1,
+          "halt_min": 12,
+          "distance_km": 635
+        },
+        {
+          "station_code": "DDU",
+          "arrival_min": 247,
+          "departure_min": 257,
+          "day_offset": 1,
+          "halt_min": 10,
+          "distance_km": 786
+        },
+        {
+          "station_code": "ARA",
+          "arrival_min": 397,
+          "departure_min": 407,
+          "day_offset": 1,
+          "halt_min": 10,
+          "distance_km": 949
+        },
+        {
+          "station_code": "PNBE",
+          "arrival_min": 449,
+          "departure_min": 449,
+          "day_offset": 1,
+          "halt_min": 0,
+          "distance_km": 998
+        }
+      ],
+      "delay_profile": {
+        "normal": {
+          "median_min": 20,
+          "p90_min": 89
+        },
+        "fog": {
+          "median_min": 69,
+          "p90_min": 208
+        }
+      }
+    },
+    {
+      "train_no": "12304",
+      "name": "Poorva Express (Via Patna)",
+      "train_type": "Superfast",
+      "days_of_run": [
+        "Wed",
+        "Thu",
+        "Sat",
+        "Sun"
+      ],
+      "classes": [
+        "SL",
+        "3A",
+        "2A"
+      ],
+      "stops": [
+        {
+          "station_code": "NDLS",
+          "arrival_min": 1060,
+          "departure_min": 1060,
+          "day_offset": 0,
+          "halt_min": 0,
+          "distance_km": 0
+        },
+        {
+          "station_code": "ALJN",
+          "arrival_min": 1179,
+          "departure_min": 1191,
+          "day_offset": 0,
+          "halt_min": 12,
+          "distance_km": 132
+        },
+        {
+          "station_code": "TDL",
+          "arrival_min": 1259,
+          "departure_min": 1267,
+          "day_offset": 0,
+          "halt_min": 8,
+          "distance_km": 209
+        },
+        {
+          "station_code": "ETW",
+          "arrival_min": 1344,
+          "departure_min": 1349,
+          "day_offset": 0,
+          "halt_min": 5,
+          "distance_km": 301
+        },
+        {
+          "station_code": "CNB",
+          "arrival_min": 35,
+          "departure_min": 40,
+          "day_offset": 1,
+          "halt_min": 5,
+          "distance_km": 440
+        },
+        {
+          "station_code": "PRYJ",
+          "arrival_min": 201,
+          "departure_min": 213,
+          "day_offset": 1,
+          "halt_min": 12,
+          "distance_km": 635
+        },
+        {
+          "station_code": "DDU",
+          "arrival_min": 349,
+          "departure_min": 357,
+          "day_offset": 1,
+          "halt_min": 8,
+          "distance_km": 786
+        },
+        {
+          "station_code": "BXR",
+          "arrival_min": 433,
+          "departure_min": 438,
+          "day_offset": 1,
+          "halt_min": 5,
+          "distance_km": 880
+        },
+        {
+          "station_code": "ARA",
+          "arrival_min": 494,
+          "departure_min": 504,
+          "day_offset": 1,
+          "halt_min": 10,
+          "distance_km": 949
+        },
+        {
+          "station_code": "PNBE",
+          "arrival_min": 548,
+          "departure_min": 560,
+          "day_offset": 1,
+          "halt_min": 12,
+          "distance_km": 998
+        },
+        {
+          "station_code": "MKA",
+          "arrival_min": 638,
+          "departure_min": 650,
+          "day_offset": 1,
+          "halt_min": 12,
+          "distance_km": 1087
+        },
+        {
+          "station_code": "KIUL",
+          "arrival_min": 681,
+          "departure_min": 689,
+          "day_offset": 1,
+          "halt_min": 8,
+          "distance_km": 1121
+        },
+        {
+          "station_code": "JAJ",
+          "arrival_min": 738,
+          "departure_min": 743,
+          "day_offset": 1,
+          "halt_min": 5,
+          "distance_km": 1175
+        },
+        {
+          "station_code": "JSME",
+          "arrival_min": 781,
+          "departure_min": 793,
+          "day_offset": 1,
+          "halt_min": 12,
+          "distance_km": 1219
+        },
+        {
+          "station_code": "ASN",
+          "arrival_min": 883,
+          "departure_min": 895,
+          "day_offset": 1,
+          "halt_min": 12,
+          "distance_km": 1330
+        },
+        {
+          "station_code": "DGR",
+          "arrival_min": 932,
+          "departure_min": 934,
+          "day_offset": 1,
+          "halt_min": 2,
+          "distance_km": 1372
+        },
+        {
+          "station_code": "BWN",
+          "arrival_min": 988,
+          "departure_min": 993,
+          "day_offset": 1,
+          "halt_min": 5,
+          "distance_km": 1435
+        },
+        {
+          "station_code": "HWH",
+          "arrival_min": 1072,
+          "departure_min": 1072,
+          "day_offset": 1,
+          "halt_min": 0,
+          "distance_km": 1530
+        }
+      ],
+      "delay_profile": {
+        "normal": {
+          "median_min": 16,
+          "p90_min": 59
+        },
+        "fog": {
+          "median_min": 88,
+          "p90_min": 300
+        }
+      }
+    },
+    {
+      "train_no": "12424",
+      "name": "Magadh Link Superfast",
+      "train_type": "Superfast",
+      "days_of_run": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat",
+        "Sun"
+      ],
+      "classes": [
+        "SL",
+        "3A",
+        "2A"
+      ],
+      "stops": [
+        {
+          "station_code": "NDLS",
+          "arrival_min": 1265,
+          "departure_min": 1265,
+          "day_offset": 0,
+          "halt_min": 0,
+          "distance_km": 0
+        },
+        {
+          "station_code": "GZB",
+          "arrival_min": 1287,
+          "departure_min": 1299,
+          "day_offset": 0,
+          "halt_min": 12,
+          "distance_km": 25
+        },
+        {
+          "station_code": "ALJN",
+          "arrival_min": 1390,
+          "departure_min": 1395,
+          "day_offset": 0,
+          "halt_min": 5,
+          "distance_km": 132
+        },
+        {
+          "station_code": "TDL",
+          "arrival_min": 19,
+          "departure_min": 24,
+          "day_offset": 1,
+          "halt_min": 5,
+          "distance_km": 209
+        },
+        {
+          "station_code": "ETW",
+          "arrival_min": 101,
+          "departure_min": 111,
+          "day_offset": 1,
+          "halt_min": 10,
+          "distance_km": 301
+        },
+        {
+          "station_code": "CNB",
+          "arrival_min": 225,
+          "departure_min": 235,
+          "day_offset": 1,
+          "halt_min": 10,
+          "distance_km": 440
+        },
+        {
+          "station_code": "PRYJ",
+          "arrival_min": 413,
+          "departure_min": 425,
+          "day_offset": 1,
+          "halt_min": 12,
+          "distance_km": 635
+        },
+        {
+          "station_code": "DDU",
+          "arrival_min": 562,
+          "departure_min": 567,
+          "day_offset": 1,
+          "halt_min": 5,
+          "distance_km": 786
+        },
+        {
+          "station_code": "BXR",
+          "arrival_min": 642,
+          "departure_min": 647,
+          "day_offset": 1,
+          "halt_min": 5,
+          "distance_km": 880
+        },
+        {
+          "station_code": "ARA",
+          "arrival_min": 709,
+          "departure_min": 717,
+          "day_offset": 1,
+          "halt_min": 8,
+          "distance_km": 949
+        },
+        {
+          "station_code": "PNBE",
+          "arrival_min": 759,
+          "departure_min": 764,
+          "day_offset": 1,
+          "halt_min": 5,
+          "distance_km": 998
+        },
+        {
+          "station_code": "MKA",
+          "arrival_min": 836,
+          "departure_min": 846,
+          "day_offset": 1,
+          "halt_min": 10,
+          "distance_km": 1087
+        },
+        {
+          "station_code": "KIUL",
+          "arrival_min": 874,
+          "departure_min": 874,
+          "day_offset": 1,
+          "halt_min": 0,
+          "distance_km": 1121
+        }
+      ],
+      "delay_profile": {
+        "normal": {
+          "median_min": 31,
+          "p90_min": 91
+        },
+        "fog": {
+          "median_min": 94,
+          "p90_min": 224
+        }
+      }
+    },
+    {
+      "train_no": "12392",
+      "name": "Shramjeevi Corridor Superfast",
+      "train_type": "Superfast",
+      "days_of_run": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat",
+        "Sun"
+      ],
+      "classes": [
+        "SL",
+        "3A",
+        "2A"
+      ],
+      "stops": [
+        {
+          "station_code": "NDLS",
+          "arrival_min": 790,
+          "departure_min": 790,
+          "day_offset": 0,
+          "halt_min": 0,
+          "distance_km": 0
+        },
+        {
+          "station_code": "GZB",
+          "arrival_min": 813,
+          "departure_min": 818,
+          "day_offset": 0,
+          "halt_min": 5,
+          "distance_km": 25
+        },
+        {
+          "station_code": "CNB",
+          "arrival_min": 1180,
+          "departure_min": 1192,
+          "day_offset": 0,
+          "halt_min": 12,
+          "distance_km": 440
+        },
+        {
+          "station_code": "PRYJ",
+          "arrival_min": 1379,
+          "departure_min": 1389,
+          "day_offset": 0,
+          "halt_min": 10,
+          "distance_km": 635
+        },
+        {
+          "station_code": "DDU",
+          "arrival_min": 75,
+          "departure_min": 85,
+          "day_offset": 1,
+          "halt_min": 10,
+          "distance_km": 786
+        },
+        {
+          "station_code": "BXR",
+          "arrival_min": 172,
+          "departure_min": 174,
+          "day_offset": 1,
+          "halt_min": 2,
+          "distance_km": 880
+        },
+        {
+          "station_code": "ARA",
+          "arrival_min": 232,
+          "departure_min": 237,
+          "day_offset": 1,
+          "halt_min": 5,
+          "distance_km": 949
+        },
+        {
+          "station_code": "PNBE",
+          "arrival_min": 283,
+          "departure_min": 283,
+          "day_offset": 1,
+          "halt_min": 0,
+          "distance_km": 998
+        }
+      ],
+      "delay_profile": {
+        "normal": {
+          "median_min": 27,
+          "p90_min": 49
+        },
+        "fog": {
+          "median_min": 76,
+          "p90_min": 197
+        }
+      }
+    },
+    {
+      "train_no": "12506",
+      "name": "North East Express",
+      "train_type": "Superfast",
+      "days_of_run": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat",
+        "Sun"
+      ],
+      "classes": [
+        "SL",
+        "3A",
+        "2A"
+      ],
+      "stops": [
+        {
+          "station_code": "ANVT",
+          "arrival_min": 460,
+          "departure_min": 460,
+          "day_offset": 0,
+          "halt_min": 0,
+          "distance_km": 0
+        },
+        {
+          "station_code": "GZB",
+          "arrival_min": 472,
+          "departure_min": 480,
+          "day_offset": 0,
+          "halt_min": 8,
+          "distance_km": 13
+        },
+        {
+          "station_code": "ALJN",
+          "arrival_min": 574,
+          "departure_min": 586,
+          "day_offset": 0,
+          "halt_min": 12,
+          "distance_km": 120
+        },
+        {
+          "station_code": "TDL",
+          "arrival_min": 647,
+          "departure_min": 655,
+          "day_offset": 0,
+          "halt_min": 8,
+          "distance_km": 197
+        },
+        {
+          "station_code": "CNB",
+          "arrival_min": 845,
+          "departure_min": 857,
+          "day_offset": 0,
+          "halt_min": 12,
+          "distance_km": 428
+        },
+        {
+          "station_code": "PRYJ",
+          "arrival_min": 1011,
+          "departure_min": 1021,
+          "day_offset": 0,
+          "halt_min": 10,
+          "distance_km": 623
+        },
+        {
+          "station_code": "DDU",
+          "arrival_min": 1151,
+          "departure_min": 1163,
+          "day_offset": 0,
+          "halt_min": 12,
+          "distance_km": 774
+        },
+        {
+          "station_code": "BXR",
+          "arrival_min": 1248,
+          "departure_min": 1250,
+          "day_offset": 0,
+          "halt_min": 2,
+          "distance_km": 868
+        },
+        {
+          "station_code": "ARA",
+          "arrival_min": 1313,
+          "departure_min": 1318,
+          "day_offset": 0,
+          "halt_min": 5,
+          "distance_km": 937
+        },
+        {
+          "station_code": "PNBE",
+          "arrival_min": 1359,
+          "departure_min": 1359,
+          "day_offset": 0,
+          "halt_min": 0,
+          "distance_km": 986
+        }
+      ],
+      "delay_profile": {
+        "normal": {
+          "median_min": 19,
+          "p90_min": 82
+        },
+        "fog": {
+          "median_min": 88,
+          "p90_min": 166
+        }
+      }
+    },
+    {
+      "train_no": "12328",
+      "name": "Upasana Express",
+      "train_type": "Superfast",
+      "days_of_run": [
+        "Tue",
+        "Fri"
+      ],
+      "classes": [
+        "SL",
+        "3A",
+        "2A"
+      ],
+      "stops": [
+        {
+          "station_code": "ANVT",
+          "arrival_min": 1155,
+          "departure_min": 1155,
+          "day_offset": 0,
+          "halt_min": 0,
+          "distance_km": 0
+        },
+        {
+          "station_code": "GZB",
+          "arrival_min": 1167,
+          "departure_min": 1175,
+          "day_offset": 0,
+          "halt_min": 8,
+          "distance_km": 13
+        },
+        {
+          "station_code": "CNB",
+          "arrival_min": 148,
+          "departure_min": 153,
+          "day_offset": 1,
+          "halt_min": 5,
+          "distance_km": 428
+        },
+        {
+          "station_code": "PRYJ",
+          "arrival_min": 324,
+          "departure_min": 329,
+          "day_offset": 1,
+          "halt_min": 5,
+          "distance_km": 623
+        },
+        {
+          "station_code": "DDU",
+          "arrival_min": 469,
+          "departure_min": 479,
+          "day_offset": 1,
+          "halt_min": 10,
+          "distance_km": 774
+        },
+        {
+          "station_code": "BXR",
+          "arrival_min": 564,
+          "departure_min": 566,
+          "day_offset": 1,
+          "halt_min": 2,
+          "distance_km": 868
+        },
+        {
+          "station_code": "PNBE",
+          "arrival_min": 675,
+          "departure_min": 687,
+          "day_offset": 1,
+          "halt_min": 12,
+          "distance_km": 986
+        },
+        {
+          "station_code": "MKA",
+          "arrival_min": 773,
+          "departure_min": 785,
+          "day_offset": 1,
+          "halt_min": 12,
+          "distance_km": 1075
+        },
+        {
+          "station_code": "KIUL",
+          "arrival_min": 815,
+          "departure_min": 823,
+          "day_offset": 1,
+          "halt_min": 8,
+          "distance_km": 1109
+        },
+        {
+          "station_code": "JAJ",
+          "arrival_min": 877,
+          "departure_min": 882,
+          "day_offset": 1,
+          "halt_min": 5,
+          "distance_km": 1163
+        },
+        {
+          "station_code": "JSME",
+          "arrival_min": 923,
+          "departure_min": 935,
+          "day_offset": 1,
+          "halt_min": 12,
+          "distance_km": 1207
+        },
+        {
+          "station_code": "ASN",
+          "arrival_min": 1039,
+          "departure_min": 1044,
+          "day_offset": 1,
+          "halt_min": 5,
+          "distance_km": 1318
+        },
+        {
+          "station_code": "DGR",
+          "arrival_min": 1082,
+          "departure_min": 1087,
+          "day_offset": 1,
+          "halt_min": 5,
+          "distance_km": 1360
+        },
+        {
+          "station_code": "BWN",
+          "arrival_min": 1149,
+          "departure_min": 1161,
+          "day_offset": 1,
+          "halt_min": 12,
+          "distance_km": 1423
+        },
+        {
+          "station_code": "HWH",
+          "arrival_min": 1246,
+          "departure_min": 1246,
+          "day_offset": 1,
+          "halt_min": 0,
+          "distance_km": 1518
+        }
+      ],
+      "delay_profile": {
+        "normal": {
+          "median_min": 16,
+          "p90_min": 66
+        },
+        "fog": {
+          "median_min": 92,
+          "p90_min": 234
+        }
+      }
+    },
+    {
+      "train_no": "13008",
+      "name": "Udyan Abha Toofan Express",
+      "train_type": "Mail/Express",
+      "days_of_run": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat",
+        "Sun"
+      ],
+      "classes": [
+        "SL",
+        "3A",
+        "2A"
+      ],
+      "stops": [
+        {
+          "station_code": "NDLS",
+          "arrival_min": 430,
+          "departure_min": 430,
+          "day_offset": 0,
+          "halt_min": 0,
+          "distance_km": 0
+        },
+        {
+          "station_code": "GZB",
+          "arrival_min": 458,
+          "departure_min": 466,
+          "day_offset": 0,
+          "halt_min": 8,
+          "distance_km": 25
+        },
+        {
+          "station_code": "ALJN",
+          "arrival_min": 584,
+          "departure_min": 592,
+          "day_offset": 0,
+          "halt_min": 8,
+          "distance_km": 132
+        },
+        {
+          "station_code": "TDL",
+          "arrival_min": 669,
+          "departure_min": 674,
+          "day_offset": 0,
+          "halt_min": 5,
+          "distance_km": 209
+        },
+        {
+          "station_code": "ETW",
+          "arrival_min": 773,
+          "departure_min": 778,
+          "day_offset": 0,
+          "halt_min": 5,
+          "distance_km": 301
+        },
+        {
+          "station_code": "CNB",
+          "arrival_min": 937,
+          "departure_min": 942,
+          "day_offset": 0,
+          "halt_min": 5,
+          "distance_km": 440
+        },
+        {
+          "station_code": "PRYJ",
+          "arrival_min": 1135,
+          "departure_min": 1143,
+          "day_offset": 0,
+          "halt_min": 8,
+          "distance_km": 635
+        },
+        {
+          "station_code": "DDU",
+          "arrival_min": 1313,
+          "departure_min": 1328,
+          "day_offset": 0,
+          "halt_min": 15,
+          "distance_km": 786
+        },
+        {
+          "station_code": "BXR",
+          "arrival_min": 1428,
+          "departure_min": 1431,
+          "day_offset": 0,
+          "halt_min": 3,
+          "distance_km": 880
+        },
+        {
+          "station_code": "ARA",
+          "arrival_min": 60,
+          "departure_min": 68,
+          "day_offset": 1,
+          "halt_min": 8,
+          "distance_km": 949
+        },
+        {
+          "station_code": "PNBE",
+          "arrival_min": 121,
+          "departure_min": 136,
+          "day_offset": 1,
+          "halt_min": 15,
+          "distance_km": 998
+        },
+        {
+          "station_code": "MKA",
+          "arrival_min": 234,
+          "departure_min": 249,
+          "day_offset": 1,
+          "halt_min": 15,
+          "distance_km": 1087
+        },
+        {
+          "station_code": "KIUL",
+          "arrival_min": 286,
+          "departure_min": 301,
+          "day_offset": 1,
+          "halt_min": 15,
+          "distance_km": 1121
+        },
+        {
+          "station_code": "JAJ",
+          "arrival_min": 362,
+          "departure_min": 365,
+          "day_offset": 1,
+          "halt_min": 3,
+          "distance_km": 1175
+        },
+        {
+          "station_code": "JSME",
+          "arrival_min": 414,
+          "departure_min": 419,
+          "day_offset": 1,
+          "halt_min": 5,
+          "distance_km": 1219
+        },
+        {
+          "station_code": "ASN",
+          "arrival_min": 536,
+          "departure_min": 541,
+          "day_offset": 1,
+          "halt_min": 5,
+          "distance_km": 1330
+        },
+        {
+          "station_code": "DGR",
+          "arrival_min": 584,
+          "departure_min": 586,
+          "day_offset": 1,
+          "halt_min": 2,
+          "distance_km": 1372
+        },
+        {
+          "station_code": "BWN",
+          "arrival_min": 658,
+          "departure_min": 673,
+          "day_offset": 1,
+          "halt_min": 15,
+          "distance_km": 1435
+        },
+        {
+          "station_code": "HWH",
+          "arrival_min": 774,
+          "departure_min": 774,
+          "day_offset": 1,
+          "halt_min": 0,
+          "distance_km": 1530
+        }
+      ],
+      "delay_profile": {
+        "normal": {
+          "median_min": 52,
+          "p90_min": 156
+        },
+        "fog": {
+          "median_min": 116,
+          "p90_min": 257
+        }
+      }
+    },
+    {
+      "train_no": "15484",
+      "name": "Sikkim Mahananda Express",
+      "train_type": "Mail/Express",
+      "days_of_run": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat",
+        "Sun"
+      ],
+      "classes": [
+        "SL",
+        "3A",
+        "2A"
+      ],
+      "stops": [
+        {
+          "station_code": "NDLS",
+          "arrival_min": 455,
+          "departure_min": 455,
+          "day_offset": 0,
+          "halt_min": 0,
+          "distance_km": 0
+        },
+        {
+          "station_code": "GZB",
+          "arrival_min": 481,
+          "departure_min": 489,
+          "day_offset": 0,
+          "halt_min": 8,
+          "distance_km": 25
+        },
+        {
+          "station_code": "ALJN",
+          "arrival_min": 601,
+          "departure_min": 606,
+          "day_offset": 0,
+          "halt_min": 5,
+          "distance_km": 132
+        },
+        {
+          "station_code": "TDL",
+          "arrival_min": 679,
+          "departure_min": 687,
+          "day_offset": 0,
+          "halt_min": 8,
+          "distance_km": 209
+        },
+        {
+          "station_code": "ETW",
+          "arrival_min": 778,
+          "departure_min": 786,
+          "day_offset": 0,
+          "halt_min": 8,
+          "distance_km": 301
+        },
+        {
+          "station_code": "CNB",
+          "arrival_min": 920,
+          "departure_min": 925,
+          "day_offset": 0,
+          "halt_min": 5,
+          "distance_km": 440
+        },
+        {
+          "station_code": "PRYJ",
+          "arrival_min": 1112,
+          "departure_min": 1127,
+          "day_offset": 0,
+          "halt_min": 15,
+          "distance_km": 635
+        },
+        {
+          "station_code": "DDU",
+          "arrival_min": 1271,
+          "departure_min": 1281,
+          "day_offset": 0,
+          "halt_min": 10,
+          "distance_km": 786
+        },
+        {
+          "station_code": "BXR",
+          "arrival_min": 1367,
+          "departure_min": 1369,
+          "day_offset": 0,
+          "halt_min": 2,
+          "distance_km": 880
+        },
+        {
+          "station_code": "ARA",
+          "arrival_min": 2,
+          "departure_min": 12,
+          "day_offset": 1,
+          "halt_min": 10,
+          "distance_km": 949
+        },
+        {
+          "station_code": "PNBE",
+          "arrival_min": 62,
+          "departure_min": 77,
+          "day_offset": 1,
+          "halt_min": 15,
+          "distance_km": 998
+        },
+        {
+          "station_code": "MKA",
+          "arrival_min": 169,
+          "departure_min": 179,
+          "day_offset": 1,
+          "halt_min": 10,
+          "distance_km": 1087
+        },
+        {
+          "station_code": "KIUL",
+          "arrival_min": 212,
+          "departure_min": 212,
+          "day_offset": 1,
+          "halt_min": 0,
+          "distance_km": 1121
+        }
+      ],
+      "delay_profile": {
+        "normal": {
+          "median_min": 48,
+          "p90_min": 92
+        },
+        "fog": {
+          "median_min": 95,
+          "p90_min": 371
+        }
+      }
+    },
+    {
+      "train_no": "12318",
+      "name": "Akal Takht Corridor Express",
+      "train_type": "Superfast",
+      "days_of_run": [
+        "Mon",
+        "Thu"
+      ],
+      "classes": [
+        "SL",
+        "3A",
+        "2A"
+      ],
+      "stops": [
+        {
+          "station_code": "ANVT",
+          "arrival_min": 920,
+          "departure_min": 920,
+          "day_offset": 0,
+          "halt_min": 0,
+          "distance_km": 0
+        },
+        {
+          "station_code": "GZB",
+          "arrival_min": 932,
+          "departure_min": 937,
+          "day_offset": 0,
+          "halt_min": 5,
+          "distance_km": 13
+        },
+        {
+          "station_code": "CNB",
+          "arrival_min": 1318,
+          "departure_min": 1326,
+          "day_offset": 0,
+          "halt_min": 8,
+          "distance_km": 428
+        },
+        {
+          "station_code": "PRYJ",
+          "arrival_min": 52,
+          "departure_min": 60,
+          "day_offset": 1,
+          "halt_min": 8,
+          "distance_km": 623
+        },
+        {
+          "station_code": "DDU",
+          "arrival_min": 181,
+          "departure_min": 186,
+          "day_offset": 1,
+          "halt_min": 5,
+          "distance_km": 774
+        },
+        {
+          "station_code": "PNBE",
+          "arrival_min": 357,
+          "departure_min": 367,
+          "day_offset": 1,
+          "halt_min": 10,
+          "distance_km": 986
+        },
+        {
+          "station_code": "MKA",
+          "arrival_min": 446,
+          "departure_min": 458,
+          "day_offset": 1,
+          "halt_min": 12,
+          "distance_km": 1075
+        },
+        {
+          "station_code": "KIUL",
+          "arrival_min": 486,
+          "departure_min": 496,
+          "day_offset": 1,
+          "halt_min": 10,
+          "distance_km": 1109
+        },
+        {
+          "station_code": "JAJ",
+          "arrival_min": 541,
+          "departure_min": 546,
+          "day_offset": 1,
+          "halt_min": 5,
+          "distance_km": 1163
+        },
+        {
+          "station_code": "JSME",
+          "arrival_min": 583,
+          "departure_min": 593,
+          "day_offset": 1,
+          "halt_min": 10,
+          "distance_km": 1207
+        },
+        {
+          "station_code": "ASN",
+          "arrival_min": 682,
+          "departure_min": 687,
+          "day_offset": 1,
+          "halt_min": 5,
+          "distance_km": 1318
+        },
+        {
+          "station_code": "BWN",
+          "arrival_min": 771,
+          "departure_min": 779,
+          "day_offset": 1,
+          "halt_min": 8,
+          "distance_km": 1423
+        },
+        {
+          "station_code": "HWH",
+          "arrival_min": 863,
+          "departure_min": 863,
+          "day_offset": 1,
+          "halt_min": 0,
+          "distance_km": 1518
+        }
+      ],
+      "delay_profile": {
+        "normal": {
+          "median_min": 16,
+          "p90_min": 101
+        },
+        "fog": {
+          "median_min": 87,
+          "p90_min": 257
+        }
+      }
+    },
+    {
+      "train_no": "12368",
+      "name": "Vikramshila Express",
+      "train_type": "Superfast",
+      "days_of_run": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat",
+        "Sun"
+      ],
+      "classes": [
+        "SL",
+        "3A",
+        "2A"
+      ],
+      "stops": [
+        {
+          "station_code": "ANVT",
+          "arrival_min": 795,
+          "departure_min": 795,
+          "day_offset": 0,
+          "halt_min": 0,
+          "distance_km": 0
+        },
+        {
+          "station_code": "GZB",
+          "arrival_min": 807,
+          "departure_min": 817,
+          "day_offset": 0,
+          "halt_min": 10,
+          "distance_km": 13
+        },
+        {
+          "station_code": "CNB",
+          "arrival_min": 1208,
+          "departure_min": 1218,
+          "day_offset": 0,
+          "halt_min": 10,
+          "distance_km": 428
+        },
+        {
+          "station_code": "PRYJ",
+          "arrival_min": 1393,
+          "departure_min": 1403,
+          "day_offset": 0,
+          "halt_min": 10,
+          "distance_km": 623
+        },
+        {
+          "station_code": "DDU",
+          "arrival_min": 90,
+          "departure_min": 95,
+          "day_offset": 1,
+          "halt_min": 5,
+          "distance_km": 774
+        },
+        {
+          "station_code": "BXR",
+          "arrival_min": 185,
+          "departure_min": 188,
+          "day_offset": 1,
+          "halt_min": 3,
+          "distance_km": 868
+        },
+        {
+          "station_code": "ARA",
+          "arrival_min": 247,
+          "departure_min": 252,
+          "day_offset": 1,
+          "halt_min": 5,
+          "distance_km": 937
+        },
+        {
+          "station_code": "PNBE",
+          "arrival_min": 300,
+          "departure_min": 308,
+          "day_offset": 1,
+          "halt_min": 8,
+          "distance_km": 986
+        },
+        {
+          "station_code": "MKA",
+          "arrival_min": 386,
+          "departure_min": 396,
+          "day_offset": 1,
+          "halt_min": 10,
+          "distance_km": 1075
+        },
+        {
+          "station_code": "KIUL",
+          "arrival_min": 428,
+          "departure_min": 440,
+          "day_offset": 1,
+          "halt_min": 12,
+          "distance_km": 1109
+        },
+        {
+          "station_code": "JMP",
+          "arrival_min": 480,
+          "departure_min": 492,
+          "day_offset": 1,
+          "halt_min": 12,
+          "distance_km": 1154
+        },
+        {
+          "station_code": "BGP",
+          "arrival_min": 539,
+          "departure_min": 539,
+          "day_offset": 1,
+          "halt_min": 0,
+          "distance_km": 1207
+        }
+      ],
+      "delay_profile": {
+        "normal": {
+          "median_min": 19,
+          "p90_min": 61
+        },
+        "fog": {
+          "median_min": 99,
+          "p90_min": 380
+        }
+      }
+    },
+    {
+      "train_no": "15744",
+      "name": "Farakka Express",
+      "train_type": "Mail/Express",
+      "days_of_run": [
+        "Mon",
+        "Wed",
+        "Fri",
+        "Sat"
+      ],
+      "classes": [
+        "SL",
+        "3A",
+        "2A"
+      ],
+      "stops": [
+        {
+          "station_code": "NDLS",
+          "arrival_min": 1300,
+          "departure_min": 1300,
+          "day_offset": 0,
+          "halt_min": 0,
+          "distance_km": 0
+        },
+        {
+          "station_code": "GZB",
+          "arrival_min": 1330,
+          "departure_min": 1338,
+          "day_offset": 0,
+          "halt_min": 8,
+          "distance_km": 25
+        },
+        {
+          "station_code": "ALJN",
+          "arrival_min": 27,
+          "departure_min": 32,
+          "day_offset": 1,
+          "halt_min": 5,
+          "distance_km": 132
+        },
+        {
+          "station_code": "TDL",
+          "arrival_min": 127,
+          "departure_min": 132,
+          "day_offset": 1,
+          "halt_min": 5,
+          "distance_km": 209
+        },
+        {
+          "station_code": "ETW",
+          "arrival_min": 235,
+          "departure_min": 243,
+          "day_offset": 1,
+          "halt_min": 8,
+          "distance_km": 301
+        },
+        {
+          "station_code": "CNB",
+          "arrival_min": 404,
+          "departure_min": 409,
+          "day_offset": 1,
+          "halt_min": 5,
+          "distance_km": 440
+        },
+        {
+          "station_code": "PRYJ",
+          "arrival_min": 647,
+          "departure_min": 662,
+          "day_offset": 1,
+          "halt_min": 15,
+          "distance_km": 635
+        },
+        {
+          "station_code": "DDU",
+          "arrival_min": 829,
+          "departure_min": 837,
+          "day_offset": 1,
+          "halt_min": 8,
+          "distance_km": 786
+        },
+        {
+          "station_code": "BXR",
+          "arrival_min": 942,
+          "departure_min": 944,
+          "day_offset": 1,
+          "halt_min": 2,
+          "distance_km": 880
+        },
+        {
+          "station_code": "ARA",
+          "arrival_min": 1022,
+          "departure_min": 1030,
+          "day_offset": 1,
+          "halt_min": 8,
+          "distance_km": 949
+        },
+        {
+          "station_code": "PNBE",
+          "arrival_min": 1085,
+          "departure_min": 1090,
+          "day_offset": 1,
+          "halt_min": 5,
+          "distance_km": 998
+        },
+        {
+          "station_code": "MKA",
+          "arrival_min": 1202,
+          "departure_min": 1212,
+          "day_offset": 1,
+          "halt_min": 10,
+          "distance_km": 1087
+        },
+        {
+          "station_code": "KIUL",
+          "arrival_min": 1251,
+          "departure_min": 1266,
+          "day_offset": 1,
+          "halt_min": 15,
+          "distance_km": 1121
+        },
+        {
+          "station_code": "JMP",
+          "arrival_min": 1317,
+          "departure_min": 1325,
+          "day_offset": 1,
+          "halt_min": 8,
+          "distance_km": 1166
+        },
+        {
+          "station_code": "BGP",
+          "arrival_min": 1390,
+          "departure_min": 1395,
+          "day_offset": 1,
+          "halt_min": 5,
+          "distance_km": 1219
+        },
+        {
+          "station_code": "SBG",
+          "arrival_min": 45,
+          "departure_min": 50,
+          "day_offset": 2,
+          "halt_min": 5,
+          "distance_km": 1293
+        },
+        {
+          "station_code": "MLDT",
+          "arrival_min": 157,
+          "departure_min": 157,
+          "day_offset": 2,
+          "halt_min": 0,
+          "distance_km": 1388
+        }
+      ],
+      "delay_profile": {
+        "normal": {
+          "median_min": 34,
+          "p90_min": 125
+        },
+        "fog": {
+          "median_min": 179,
+          "p90_min": 386
+        }
+      }
+    },
+    {
+      "train_no": "15657",
+      "name": "Brahmaputra Mail",
+      "train_type": "Mail/Express",
+      "days_of_run": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat",
+        "Sun"
+      ],
+      "classes": [
+        "SL",
+        "3A",
+        "2A"
+      ],
+      "stops": [
+        {
+          "station_code": "NDLS",
+          "arrival_min": 1420,
+          "departure_min": 1420,
+          "day_offset": 0,
+          "halt_min": 0,
+          "distance_km": 0
+        },
+        {
+          "station_code": "GZB",
+          "arrival_min": 7,
+          "departure_min": 15,
+          "day_offset": 1,
+          "halt_min": 8,
+          "distance_km": 25
+        },
+        {
+          "station_code": "ALJN",
+          "arrival_min": 140,
+          "departure_min": 148,
+          "day_offset": 1,
+          "halt_min": 8,
+          "distance_km": 132
+        },
+        {
+          "station_code": "TDL",
+          "arrival_min": 236,
+          "departure_min": 246,
+          "day_offset": 1,
+          "halt_min": 10,
+          "distance_km": 209
+        },
+        {
+          "station_code": "CNB",
+          "arrival_min": 490,
+          "departure_min": 500,
+          "day_offset": 1,
+          "halt_min": 10,
+          "distance_km": 440
+        },
+        {
+          "station_code": "PRYJ",
+          "arrival_min": 723,
+          "departure_min": 738,
+          "day_offset": 1,
+          "halt_min": 15,
+          "distance_km": 635
+        },
+        {
+          "station_code": "DDU",
+          "arrival_min": 902,
+          "departure_min": 912,
+          "day_offset": 1,
+          "halt_min": 10,
+          "distance_km": 786
+        },
+        {
+          "station_code": "BXR",
+          "arrival_min": 1010,
+          "departure_min": 1012,
+          "day_offset": 1,
+          "halt_min": 2,
+          "distance_km": 880
+        },
+        {
+          "station_code": "ARA",
+          "arrival_min": 1085,
+          "departure_min": 1095,
+          "day_offset": 1,
+          "halt_min": 10,
+          "distance_km": 949
+        },
+        {
+          "station_code": "PNBE",
+          "arrival_min": 1153,
+          "departure_min": 1163,
+          "day_offset": 1,
+          "halt_min": 10,
+          "distance_km": 998
+        },
+        {
+          "station_code": "MKA",
+          "arrival_min": 1270,
+          "departure_min": 1285,
+          "day_offset": 1,
+          "halt_min": 15,
+          "distance_km": 1087
+        },
+        {
+          "station_code": "KIUL",
+          "arrival_min": 1324,
+          "departure_min": 1334,
+          "day_offset": 1,
+          "halt_min": 10,
+          "distance_km": 1121
+        },
+        {
+          "station_code": "JMP",
+          "arrival_min": 1385,
+          "departure_min": 1390,
+          "day_offset": 1,
+          "halt_min": 5,
+          "distance_km": 1166
+        },
+        {
+          "station_code": "BGP",
+          "arrival_min": 10,
+          "departure_min": 18,
+          "day_offset": 2,
+          "halt_min": 8,
+          "distance_km": 1219
+        },
+        {
+          "station_code": "SBG",
+          "arrival_min": 104,
+          "departure_min": 119,
+          "day_offset": 2,
+          "halt_min": 15,
+          "distance_km": 1293
+        },
+        {
+          "station_code": "MLDT",
+          "arrival_min": 234,
+          "departure_min": 234,
+          "day_offset": 2,
+          "halt_min": 0,
+          "distance_km": 1388
+        }
+      ],
+      "delay_profile": {
+        "normal": {
+          "median_min": 56,
+          "p90_min": 179
+        },
+        "fog": {
+          "median_min": 215,
+          "p90_min": 505
+        }
+      }
+    },
+    {
+      "train_no": "13414",
+      "name": "Malda Loop Express",
+      "train_type": "Mail/Express",
+      "days_of_run": [
+        "Tue",
+        "Thu",
+        "Sun"
+      ],
+      "classes": [
+        "SL",
+        "3A"
+      ],
+      "stops": [
+        {
+          "station_code": "ANVT",
+          "arrival_min": 560,
+          "departure_min": 560,
+          "day_offset": 0,
+          "halt_min": 0,
+          "distance_km": 0
+        },
+        {
+          "station_code": "GZB",
+          "arrival_min": 572,
+          "departure_min": 580,
+          "day_offset": 0,
+          "halt_min": 8,
+          "distance_km": 13
+        },
+        {
+          "station_code": "ALJN",
+          "arrival_min": 687,
+          "departure_min": 692,
+          "day_offset": 0,
+          "halt_min": 5,
+          "distance_km": 120
+        },
+        {
+          "station_code": "TDL",
+          "arrival_min": 762,
+          "departure_min": 772,
+          "day_offset": 0,
+          "halt_min": 10,
+          "distance_km": 197
+        },
+        {
+          "station_code": "ETW",
+          "arrival_min": 860,
+          "departure_min": 865,
+          "day_offset": 0,
+          "halt_min": 5,
+          "distance_km": 289
+        },
+        {
+          "station_code": "CNB",
+          "arrival_min": 996,
+          "departure_min": 1006,
+          "day_offset": 0,
+          "halt_min": 10,
+          "distance_km": 428
+        },
+        {
+          "station_code": "PRYJ",
+          "arrival_min": 1197,
+          "departure_min": 1212,
+          "day_offset": 0,
+          "halt_min": 15,
+          "distance_km": 623
+        },
+        {
+          "station_code": "DDU",
+          "arrival_min": 1364,
+          "departure_min": 1374,
+          "day_offset": 0,
+          "halt_min": 10,
+          "distance_km": 774
+        },
+        {
+          "station_code": "PNBE",
+          "arrival_min": 140,
+          "departure_min": 148,
+          "day_offset": 1,
+          "halt_min": 8,
+          "distance_km": 986
+        },
+        {
+          "station_code": "MKA",
+          "arrival_min": 236,
+          "departure_min": 251,
+          "day_offset": 1,
+          "halt_min": 15,
+          "distance_km": 1075
+        },
+        {
+          "station_code": "KIUL",
+          "arrival_min": 283,
+          "departure_min": 291,
+          "day_offset": 1,
+          "halt_min": 8,
+          "distance_km": 1109
+        },
+        {
+          "station_code": "JMP",
+          "arrival_min": 334,
+          "departure_min": 344,
+          "day_offset": 1,
+          "halt_min": 10,
+          "distance_km": 1154
+        },
+        {
+          "station_code": "BGP",
+          "arrival_min": 397,
+          "departure_min": 402,
+          "day_offset": 1,
+          "halt_min": 5,
+          "distance_km": 1207
+        },
+        {
+          "station_code": "SBG",
+          "arrival_min": 477,
+          "departure_min": 485,
+          "day_offset": 1,
+          "halt_min": 8,
+          "distance_km": 1281
+        },
+        {
+          "station_code": "MLDT",
+          "arrival_min": 579,
+          "departure_min": 579,
+          "day_offset": 1,
+          "halt_min": 0,
+          "distance_km": 1376
+        }
+      ],
+      "delay_profile": {
+        "normal": {
+          "median_min": 48,
+          "p90_min": 145
+        },
+        "fog": {
+          "median_min": 180,
+          "p90_min": 416
+        }
+      }
+    },
+    {
+      "train_no": "22406",
+      "name": "Bhagalpur Garib Rath Superfast",
+      "train_type": "Superfast",
+      "days_of_run": [
+        "Mon",
+        "Wed",
+        "Fri"
+      ],
+      "classes": [
+        "3A",
+        "CC"
+      ],
+      "stops": [
+        {
+          "station_code": "ANVT",
+          "arrival_min": 1040,
+          "departure_min": 1040,
+          "day_offset": 0,
+          "halt_min": 0,
+          "distance_km": 0
+        },
+        {
+          "station_code": "GZB",
+          "arrival_min": 1052,
+          "departure_min": 1064,
+          "day_offset": 0,
+          "halt_min": 12,
+          "distance_km": 13
+        },
+        {
+          "station_code": "CNB",
+          "arrival_min": 1412,
+          "departure_min": 1420,
+          "day_offset": 0,
+          "halt_min": 8,
+          "distance_km": 428
+        },
+        {
+          "station_code": "PRYJ",
+          "arrival_min": 147,
+          "departure_min": 157,
+          "day_offset": 1,
+          "halt_min": 10,
+          "distance_km": 623
+        },
+        {
+          "station_code": "DDU",
+          "arrival_min": 289,
+          "departure_min": 299,
+          "day_offset": 1,
+          "halt_min": 10,
+          "distance_km": 774
+        },
+        {
+          "station_code": "BXR",
+          "arrival_min": 387,
+          "departure_min": 389,
+          "day_offset": 1,
+          "halt_min": 2,
+          "distance_km": 868
+        },
+        {
+          "station_code": "ARA",
+          "arrival_min": 448,
+          "departure_min": 456,
+          "day_offset": 1,
+          "halt_min": 8,
+          "distance_km": 937
+        },
+        {
+          "station_code": "PNBE",
+          "arrival_min": 497,
+          "departure_min": 505,
+          "day_offset": 1,
+          "halt_min": 8,
+          "distance_km": 986
+        },
+        {
+          "station_code": "MKA",
+          "arrival_min": 589,
+          "departure_min": 597,
+          "day_offset": 1,
+          "halt_min": 8,
+          "distance_km": 1075
+        },
+        {
+          "station_code": "KIUL",
+          "arrival_min": 625,
+          "departure_min": 630,
+          "day_offset": 1,
+          "halt_min": 5,
+          "distance_km": 1109
+        },
+        {
+          "station_code": "JMP",
+          "arrival_min": 670,
+          "departure_min": 678,
+          "day_offset": 1,
+          "halt_min": 8,
+          "distance_km": 1154
+        },
+        {
+          "station_code": "BGP",
+          "arrival_min": 723,
+          "departure_min": 723,
+          "day_offset": 1,
+          "halt_min": 0,
+          "distance_km": 1207
+        }
+      ],
+      "delay_profile": {
+        "normal": {
+          "median_min": 30,
+          "p90_min": 95
+        },
+        "fog": {
+          "median_min": 139,
+          "p90_min": 284
+        }
+      }
+    },
+    {
+      "train_no": "22348",
+      "name": "Patna - Howrah Vande Bharat Express",
+      "train_type": "Vande Bharat",
+      "days_of_run": [
+        "Mon",
+        "Tue",
+        "Thu",
+        "Fri",
+        "Sat",
+        "Sun"
+      ],
+      "classes": [
+        "CC"
+      ],
+      "stops": [
+        {
+          "station_code": "PNBE",
+          "arrival_min": 480,
+          "departure_min": 480,
+          "day_offset": 0,
+          "halt_min": 0,
+          "distance_km": 0
+        },
+        {
+          "station_code": "MKA",
+          "arrival_min": 542,
+          "departure_min": 544,
+          "day_offset": 0,
+          "halt_min": 2,
+          "distance_km": 89
+        },
+        {
+          "station_code": "KIUL",
+          "arrival_min": 567,
+          "departure_min": 569,
+          "day_offset": 0,
+          "halt_min": 2,
+          "distance_km": 123
+        },
+        {
+          "station_code": "JAJ",
+          "arrival_min": 610,
+          "departure_min": 612,
+          "day_offset": 0,
+          "halt_min": 2,
+          "distance_km": 177
+        },
+        {
+          "station_code": "JSME",
+          "arrival_min": 641,
+          "departure_min": 646,
+          "day_offset": 0,
+          "halt_min": 5,
+          "distance_km": 221
+        },
+        {
+          "station_code": "ASN",
+          "arrival_min": 726,
+          "departure_min": 731,
+          "day_offset": 0,
+          "halt_min": 5,
+          "distance_km": 332
+        },
+        {
+          "station_code": "DGR",
+          "arrival_min": 762,
+          "departure_min": 764,
+          "day_offset": 0,
+          "halt_min": 2,
+          "distance_km": 374
+        },
+        {
+          "station_code": "BWN",
+          "arrival_min": 807,
+          "departure_min": 810,
+          "day_offset": 0,
+          "halt_min": 3,
+          "distance_km": 437
+        },
+        {
+          "station_code": "HWH",
+          "arrival_min": 882,
+          "departure_min": 882,
+          "day_offset": 0,
+          "halt_min": 0,
+          "distance_km": 532
+        }
+      ],
+      "delay_profile": {
+        "normal": {
+          "median_min": 10,
+          "p90_min": 34
+        },
+        "fog": {
+          "median_min": 60,
+          "p90_min": 161
+        }
+      }
+    },
+    {
+      "train_no": "12024",
+      "name": "Patna - Howrah Jan Shatabdi",
+      "train_type": "Superfast",
+      "days_of_run": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat"
+      ],
+      "classes": [
+        "CC"
+      ],
+      "stops": [
+        {
+          "station_code": "PNBE",
+          "arrival_min": 330,
+          "departure_min": 330,
+          "day_offset": 0,
+          "halt_min": 0,
+          "distance_km": 0
+        },
+        {
+          "station_code": "MKA",
+          "arrival_min": 406,
+          "departure_min": 418,
+          "day_offset": 0,
+          "halt_min": 12,
+          "distance_km": 89
+        },
+        {
+          "station_code": "KIUL",
+          "arrival_min": 448,
+          "departure_min": 460,
+          "day_offset": 0,
+          "halt_min": 12,
+          "distance_km": 123
+        },
+        {
+          "station_code": "JAJ",
+          "arrival_min": 506,
+          "departure_min": 511,
+          "day_offset": 0,
+          "halt_min": 5,
+          "distance_km": 177
+        },
+        {
+          "station_code": "JSME",
+          "arrival_min": 551,
+          "departure_min": 559,
+          "day_offset": 0,
+          "halt_min": 8,
+          "distance_km": 221
+        },
+        {
+          "station_code": "ASN",
+          "arrival_min": 654,
+          "departure_min": 666,
+          "day_offset": 0,
+          "halt_min": 12,
+          "distance_km": 332
+        },
+        {
+          "station_code": "DGR",
+          "arrival_min": 704,
+          "departure_min": 706,
+          "day_offset": 0,
+          "halt_min": 2,
+          "distance_km": 374
+        },
+        {
+          "station_code": "BWN",
+          "arrival_min": 759,
+          "departure_min": 769,
+          "day_offset": 0,
+          "halt_min": 10,
+          "distance_km": 437
+        },
+        {
+          "station_code": "HWH",
+          "arrival_min": 850,
+          "departure_min": 850,
+          "day_offset": 0,
+          "halt_min": 0,
+          "distance_km": 532
+        }
+      ],
+      "delay_profile": {
+        "normal": {
+          "median_min": 28,
+          "p90_min": 76
+        },
+        "fog": {
+          "median_min": 90,
+          "p90_min": 235
+        }
+      }
+    },
+    {
+      "train_no": "12352",
+      "name": "Patna - Howrah Overnight Superfast",
+      "train_type": "Superfast",
+      "days_of_run": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat",
+        "Sun"
+      ],
+      "classes": [
+        "SL",
+        "3A",
+        "2A"
+      ],
+      "stops": [
+        {
+          "station_code": "PNBE",
+          "arrival_min": 1275,
+          "departure_min": 1275,
+          "day_offset": 0,
+          "halt_min": 0,
+          "distance_km": 0
+        },
+        {
+          "station_code": "MKA",
+          "arrival_min": 1350,
+          "departure_min": 1358,
+          "day_offset": 0,
+          "halt_min": 8,
+          "distance_km": 89
+        },
+        {
+          "station_code": "KIUL",
+          "arrival_min": 1389,
+          "departure_min": 1399,
+          "day_offset": 0,
+          "halt_min": 10,
+          "distance_km": 123
+        },
+        {
+          "station_code": "JAJ",
+          "arrival_min": 4,
+          "departure_min": 6,
+          "day_offset": 1,
+          "halt_min": 2,
+          "distance_km": 177
+        },
+        {
+          "station_code": "JSME",
+          "arrival_min": 47,
+          "departure_min": 55,
+          "day_offset": 1,
+          "halt_min": 8,
+          "distance_km": 221
+        },
+        {
+          "station_code": "ASN",
+          "arrival_min": 154,
+          "departure_min": 162,
+          "day_offset": 1,
+          "halt_min": 8,
+          "distance_km": 332
+        },
+        {
+          "station_code": "DGR",
+          "arrival_min": 198,
+          "departure_min": 200,
+          "day_offset": 1,
+          "halt_min": 2,
+          "distance_km": 374
+        },
+        {
+          "station_code": "BWN",
+          "arrival_min": 256,
+          "departure_min": 266,
+          "day_offset": 1,
+          "halt_min": 10,
+          "distance_km": 437
+        },
+        {
+          "station_code": "HWH",
+          "arrival_min": 349,
+          "departure_min": 349,
+          "day_offset": 1,
+          "halt_min": 0,
+          "distance_km": 532
+        }
+      ],
+      "delay_profile": {
+        "normal": {
+          "median_min": 25,
+          "p90_min": 48
+        },
+        "fog": {
+          "median_min": 86,
+          "p90_min": 272
+        }
+      }
+    },
+    {
+      "train_no": "13402",
+      "name": "Danapur - Bhagalpur Intercity",
+      "train_type": "Mail/Express",
+      "days_of_run": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat",
+        "Sun"
+      ],
+      "classes": [
+        "SL",
+        "CC"
+      ],
+      "stops": [
+        {
+          "station_code": "PNBE",
+          "arrival_min": 1005,
+          "departure_min": 1005,
+          "day_offset": 0,
+          "halt_min": 0,
+          "distance_km": 0
+        },
+        {
+          "station_code": "MKA",
+          "arrival_min": 1099,
+          "departure_min": 1104,
+          "day_offset": 0,
+          "halt_min": 5,
+          "distance_km": 89
+        },
+        {
+          "station_code": "KIUL",
+          "arrival_min": 1139,
+          "departure_min": 1154,
+          "day_offset": 0,
+          "halt_min": 15,
+          "distance_km": 123
+        },
+        {
+          "station_code": "JMP",
+          "arrival_min": 1204,
+          "departure_min": 1214,
+          "day_offset": 0,
+          "halt_min": 10,
+          "distance_km": 168
+        },
+        {
+          "station_code": "BGP",
+          "arrival_min": 1274,
+          "departure_min": 1274,
+          "day_offset": 0,
+          "halt_min": 0,
+          "distance_km": 221
+        }
+      ],
+      "delay_profile": {
+        "normal": {
+          "median_min": 37,
+          "p90_min": 147
+        },
+        "fog": {
+          "median_min": 176,
+          "p90_min": 473
+        }
+      }
+    },
+    {
+      "train_no": "13410",
+      "name": "Kiul - Malda Town Intercity",
+      "train_type": "Mail/Express",
+      "days_of_run": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat",
+        "Sun"
+      ],
+      "classes": [
+        "SL",
+        "CC"
+      ],
+      "stops": [
+        {
+          "station_code": "KIUL",
+          "arrival_min": 840,
+          "departure_min": 840,
+          "day_offset": 0,
+          "halt_min": 0,
+          "distance_km": 0
+        },
+        {
+          "station_code": "JMP",
+          "arrival_min": 884,
+          "departure_min": 892,
+          "day_offset": 0,
+          "halt_min": 8,
+          "distance_km": 45
+        },
+        {
+          "station_code": "BGP",
+          "arrival_min": 946,
+          "departure_min": 956,
+          "day_offset": 0,
+          "halt_min": 10,
+          "distance_km": 98
+        },
+        {
+          "station_code": "SBG",
+          "arrival_min": 1032,
+          "departure_min": 1037,
+          "day_offset": 0,
+          "halt_min": 5,
+          "distance_km": 172
+        },
+        {
+          "station_code": "MLDT",
+          "arrival_min": 1136,
+          "departure_min": 1136,
+          "day_offset": 0,
+          "halt_min": 0,
+          "distance_km": 267
+        }
+      ],
+      "delay_profile": {
+        "normal": {
+          "median_min": 47,
+          "p90_min": 145
+        },
+        "fog": {
+          "median_min": 122,
+          "p90_min": 390
+        }
+      }
+    },
+    {
+      "train_no": "13024",
+      "name": "Gaya - Howrah Loop Express",
+      "train_type": "Mail/Express",
+      "days_of_run": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat",
+        "Sun"
+      ],
+      "classes": [
+        "SL",
+        "3A",
+        "2A"
+      ],
+      "stops": [
+        {
+          "station_code": "KIUL",
+          "arrival_min": 910,
+          "departure_min": 910,
+          "day_offset": 0,
+          "halt_min": 0,
+          "distance_km": 0
+        },
+        {
+          "station_code": "JMP",
+          "arrival_min": 951,
+          "departure_min": 956,
+          "day_offset": 0,
+          "halt_min": 5,
+          "distance_km": 45
+        },
+        {
+          "station_code": "BGP",
+          "arrival_min": 1005,
+          "departure_min": 1010,
+          "day_offset": 0,
+          "halt_min": 5,
+          "distance_km": 98
+        },
+        {
+          "station_code": "SBG",
+          "arrival_min": 1088,
+          "departure_min": 1103,
+          "day_offset": 0,
+          "halt_min": 15,
+          "distance_km": 172
+        },
+        {
+          "station_code": "MLDT",
+          "arrival_min": 1202,
+          "departure_min": 1217,
+          "day_offset": 0,
+          "halt_min": 15,
+          "distance_km": 267
+        },
+        {
+          "station_code": "BWN",
+          "arrival_min": 26,
+          "departure_min": 36,
+          "day_offset": 1,
+          "halt_min": 10,
+          "distance_km": 507
+        },
+        {
+          "station_code": "HWH",
+          "arrival_min": 131,
+          "departure_min": 131,
+          "day_offset": 1,
+          "halt_min": 0,
+          "distance_km": 602
+        }
+      ],
+      "delay_profile": {
+        "normal": {
+          "median_min": 30,
+          "p90_min": 153
+        },
+        "fog": {
+          "median_min": 145,
+          "p90_min": 352
+        }
+      }
+    },
+    {
+      "train_no": "13032",
+      "name": "Jamalpur - Howrah Express",
+      "train_type": "Mail/Express",
+      "days_of_run": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat",
+        "Sun"
+      ],
+      "classes": [
+        "SL",
+        "3A",
+        "2A"
+      ],
+      "stops": [
+        {
+          "station_code": "JMP",
+          "arrival_min": 1245,
+          "departure_min": 1245,
+          "day_offset": 0,
+          "halt_min": 0,
+          "distance_km": 0
+        },
+        {
+          "station_code": "BGP",
+          "arrival_min": 1300,
+          "departure_min": 1315,
+          "day_offset": 0,
+          "halt_min": 15,
+          "distance_km": 53
+        },
+        {
+          "station_code": "SBG",
+          "arrival_min": 1393,
+          "departure_min": 1398,
+          "day_offset": 0,
+          "halt_min": 5,
+          "distance_km": 127
+        },
+        {
+          "station_code": "MLDT",
+          "arrival_min": 55,
+          "departure_min": 60,
+          "day_offset": 1,
+          "halt_min": 5,
+          "distance_km": 222
+        },
+        {
+          "station_code": "BWN",
+          "arrival_min": 285,
+          "departure_min": 295,
+          "day_offset": 1,
+          "halt_min": 10,
+          "distance_km": 462
+        },
+        {
+          "station_code": "HWH",
+          "arrival_min": 396,
+          "departure_min": 396,
+          "day_offset": 1,
+          "halt_min": 0,
+          "distance_km": 557
+        }
+      ],
+      "delay_profile": {
+        "normal": {
+          "median_min": 25,
+          "p90_min": 92
+        },
+        "fog": {
+          "median_min": 101,
+          "p90_min": 325
+        }
+      }
+    },
+    {
+      "train_no": "22310",
+      "name": "Malda - Howrah Vande Bharat Express",
+      "train_type": "Vande Bharat",
+      "days_of_run": [
+        "Mon",
+        "Tue",
+        "Thu",
+        "Fri",
+        "Sat",
+        "Sun"
+      ],
+      "classes": [
+        "CC"
+      ],
+      "stops": [
+        {
+          "station_code": "MLDT",
+          "arrival_min": 350,
+          "departure_min": 350,
+          "day_offset": 0,
+          "halt_min": 0,
+          "distance_km": 0
+        },
+        {
+          "station_code": "BWN",
+          "arrival_min": 534,
+          "departure_min": 536,
+          "day_offset": 0,
+          "halt_min": 2,
+          "distance_km": 240
+        },
+        {
+          "station_code": "HWH",
+          "arrival_min": 606,
+          "departure_min": 606,
+          "day_offset": 0,
+          "halt_min": 0,
+          "distance_km": 335
+        }
+      ],
+      "delay_profile": {
+        "normal": {
+          "median_min": 12,
+          "p90_min": 24
+        },
+        "fog": {
+          "median_min": 70,
+          "p90_min": 129
+        }
+      }
+    },
+    {
+      "train_no": "12309",
+      "name": "Rajendra Nagar - New Delhi Tejas Rajdhani",
+      "train_type": "Rajdhani",
+      "days_of_run": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat",
+        "Sun"
+      ],
+      "classes": [
+        "3A",
+        "2A"
+      ],
+      "stops": [
+        {
+          "station_code": "PNBE",
+          "arrival_min": 1150,
+          "departure_min": 1150,
+          "day_offset": 0,
+          "halt_min": 0,
+          "distance_km": 0
+        },
+        {
+          "station_code": "DDU",
+          "arrival_min": 1301,
+          "departure_min": 1309,
+          "day_offset": 0,
+          "halt_min": 8,
+          "distance_km": 212
+        },
+        {
+          "station_code": "PRYJ",
+          "arrival_min": 1418,
+          "departure_min": 1423,
+          "day_offset": 0,
+          "halt_min": 5,
+          "distance_km": 363
+        },
+        {
+          "station_code": "CNB",
+          "arrival_min": 114,
+          "departure_min": 124,
+          "day_offset": 1,
+          "halt_min": 10,
+          "distance_km": 558
+        },
+        {
+          "station_code": "NDLS",
+          "arrival_min": 415,
+          "departure_min": 415,
+          "day_offset": 1,
+          "halt_min": 0,
+          "distance_km": 998
+        }
+      ],
+      "delay_profile": {
+        "normal": {
+          "median_min": 7,
+          "p90_min": 31
+        },
+        "fog": {
+          "median_min": 41,
+          "p90_min": 184
+        }
+      }
+    },
+    {
+      "train_no": "12301",
+      "name": "Howrah - New Delhi Rajdhani Express",
+      "train_type": "Rajdhani",
+      "days_of_run": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat"
+      ],
+      "classes": [
+        "3A",
+        "2A"
+      ],
+      "stops": [
+        {
+          "station_code": "HWH",
+          "arrival_min": 1010,
+          "departure_min": 1010,
+          "day_offset": 0,
+          "halt_min": 0,
+          "distance_km": 0
+        },
+        {
+          "station_code": "ASN",
+          "arrival_min": 1157,
+          "departure_min": 1167,
+          "day_offset": 0,
+          "halt_min": 10,
+          "distance_km": 200
+        },
+        {
+          "station_code": "PNBE",
+          "arrival_min": 1389,
+          "departure_min": 1397,
+          "day_offset": 0,
+          "halt_min": 8,
+          "distance_km": 532
+        },
+        {
+          "station_code": "DDU",
+          "arrival_min": 111,
+          "departure_min": 121,
+          "day_offset": 1,
+          "halt_min": 10,
+          "distance_km": 744
+        },
+        {
+          "station_code": "PRYJ",
+          "arrival_min": 234,
+          "departure_min": 239,
+          "day_offset": 1,
+          "halt_min": 5,
+          "distance_km": 895
+        },
+        {
+          "station_code": "CNB",
+          "arrival_min": 376,
+          "departure_min": 386,
+          "day_offset": 1,
+          "halt_min": 10,
+          "distance_km": 1090
+        },
+        {
+          "station_code": "NDLS",
+          "arrival_min": 713,
+          "departure_min": 713,
+          "day_offset": 1,
+          "halt_min": 0,
+          "distance_km": 1530
+        }
+      ],
+      "delay_profile": {
+        "normal": {
+          "median_min": 16,
+          "p90_min": 46
+        },
+        "fog": {
+          "median_min": 54,
+          "p90_min": 197
+        }
+      }
+    },
+    {
+      "train_no": "12393",
+      "name": "Sampoorna Kranti Express (Up)",
+      "train_type": "Superfast",
+      "days_of_run": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat",
+        "Sun"
+      ],
+      "classes": [
+        "SL",
+        "3A",
+        "2A"
+      ],
+      "stops": [
+        {
+          "station_code": "PNBE",
+          "arrival_min": 1165,
+          "departure_min": 1165,
+          "day_offset": 0,
+          "halt_min": 0,
+          "distance_km": 0
+        },
+        {
+          "station_code": "ARA",
+          "arrival_min": 1210,
+          "departure_min": 1215,
+          "day_offset": 0,
+          "halt_min": 5,
+          "distance_km": 49
+        },
+        {
+          "station_code": "DDU",
+          "arrival_min": 1358,
+          "departure_min": 1370,
+          "day_offset": 0,
+          "halt_min": 12,
+          "distance_km": 212
+        },
+        {
+          "station_code": "PRYJ",
+          "arrival_min": 56,
+          "departure_min": 61,
+          "day_offset": 1,
+          "halt_min": 5,
+          "distance_km": 363
+        },
+        {
+          "station_code": "CNB",
+          "arrival_min": 228,
+          "departure_min": 238,
+          "day_offset": 1,
+          "halt_min": 10,
+          "distance_km": 558
+        },
+        {
+          "station_code": "NDLS",
+          "arrival_min": 647,
+          "departure_min": 647,
+          "day_offset": 1,
+          "halt_min": 0,
+          "distance_km": 998
+        }
+      ],
+      "delay_profile": {
+        "normal": {
+          "median_min": 25,
+          "p90_min": 76
+        },
+        "fog": {
+          "median_min": 73,
+          "p90_min": 275
+        }
+      }
+    },
+    {
+      "train_no": "12303",
+      "name": "Poorva Express (Up)",
+      "train_type": "Superfast",
+      "days_of_run": [
+        "Mon",
+        "Tue",
+        "Fri",
+        "Sat"
+      ],
+      "classes": [
+        "SL",
+        "3A",
+        "2A"
+      ],
+      "stops": [
+        {
+          "station_code": "HWH",
+          "arrival_min": 480,
+          "departure_min": 480,
+          "day_offset": 0,
+          "halt_min": 0,
+          "distance_km": 0
+        },
+        {
+          "station_code": "BWN",
+          "arrival_min": 556,
+          "departure_min": 568,
+          "day_offset": 0,
+          "halt_min": 12,
+          "distance_km": 95
+        },
+        {
+          "station_code": "DGR",
+          "arrival_min": 618,
+          "departure_min": 621,
+          "day_offset": 0,
+          "halt_min": 3,
+          "distance_km": 158
+        },
+        {
+          "station_code": "ASN",
+          "arrival_min": 657,
+          "departure_min": 667,
+          "day_offset": 0,
+          "halt_min": 10,
+          "distance_km": 200
+        },
+        {
+          "station_code": "JSME",
+          "arrival_min": 756,
+          "departure_min": 768,
+          "day_offset": 0,
+          "halt_min": 12,
+          "distance_km": 311
+        },
+        {
+          "station_code": "JAJ",
+          "arrival_min": 804,
+          "departure_min": 809,
+          "day_offset": 0,
+          "halt_min": 5,
+          "distance_km": 355
+        },
+        {
+          "station_code": "KIUL",
+          "arrival_min": 852,
+          "departure_min": 862,
+          "day_offset": 0,
+          "halt_min": 10,
+          "distance_km": 409
+        },
+        {
+          "station_code": "MKA",
+          "arrival_min": 888,
+          "departure_min": 893,
+          "day_offset": 0,
+          "halt_min": 5,
+          "distance_km": 443
+        },
+        {
+          "station_code": "PNBE",
+          "arrival_min": 968,
+          "departure_min": 980,
+          "day_offset": 0,
+          "halt_min": 12,
+          "distance_km": 532
+        },
+        {
+          "station_code": "ARA",
+          "arrival_min": 1022,
+          "departure_min": 1034,
+          "day_offset": 0,
+          "halt_min": 12,
+          "distance_km": 581
+        },
+        {
+          "station_code": "BXR",
+          "arrival_min": 1090,
+          "departure_min": 1095,
+          "day_offset": 0,
+          "halt_min": 5,
+          "distance_km": 650
+        },
+        {
+          "station_code": "DDU",
+          "arrival_min": 1173,
+          "departure_min": 1178,
+          "day_offset": 0,
+          "halt_min": 5,
+          "distance_km": 744
+        },
+        {
+          "station_code": "PRYJ",
+          "arrival_min": 1301,
+          "departure_min": 1311,
+          "day_offset": 0,
+          "halt_min": 10,
+          "distance_km": 895
+        },
+        {
+          "station_code": "CNB",
+          "arrival_min": 38,
+          "departure_min": 46,
+          "day_offset": 1,
+          "halt_min": 8,
+          "distance_km": 1090
+        },
+        {
+          "station_code": "ETW",
+          "arrival_min": 162,
+          "departure_min": 172,
+          "day_offset": 1,
+          "halt_min": 10,
+          "distance_km": 1229
+        },
+        {
+          "station_code": "TDL",
+          "arrival_min": 249,
+          "departure_min": 259,
+          "day_offset": 1,
+          "halt_min": 10,
+          "distance_km": 1321
+        },
+        {
+          "station_code": "ALJN",
+          "arrival_min": 321,
+          "departure_min": 329,
+          "day_offset": 1,
+          "halt_min": 8,
+          "distance_km": 1398
+        },
+        {
+          "station_code": "NDLS",
+          "arrival_min": 444,
+          "departure_min": 444,
+          "day_offset": 1,
+          "halt_min": 0,
+          "distance_km": 1530
+        }
+      ],
+      "delay_profile": {
+        "normal": {
+          "median_min": 28,
+          "p90_min": 84
+        },
+        "fog": {
+          "median_min": 99,
+          "p90_min": 315
+        }
+      }
+    },
+    {
+      "train_no": "12367",
+      "name": "Vikramshila Express (Up)",
+      "train_type": "Superfast",
+      "days_of_run": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat",
+        "Sun"
+      ],
+      "classes": [
+        "SL",
+        "3A",
+        "2A"
+      ],
+      "stops": [
+        {
+          "station_code": "BGP",
+          "arrival_min": 715,
+          "departure_min": 715,
+          "day_offset": 0,
+          "halt_min": 0,
+          "distance_km": 0
+        },
+        {
+          "station_code": "JMP",
+          "arrival_min": 760,
+          "departure_min": 765,
+          "day_offset": 0,
+          "halt_min": 5,
+          "distance_km": 53
+        },
+        {
+          "station_code": "KIUL",
+          "arrival_min": 806,
+          "departure_min": 814,
+          "day_offset": 0,
+          "halt_min": 8,
+          "distance_km": 98
+        },
+        {
+          "station_code": "MKA",
+          "arrival_min": 843,
+          "departure_min": 851,
+          "day_offset": 0,
+          "halt_min": 8,
+          "distance_km": 132
+        },
+        {
+          "station_code": "PNBE",
+          "arrival_min": 929,
+          "departure_min": 939,
+          "day_offset": 0,
+          "halt_min": 10,
+          "distance_km": 221
+        },
+        {
+          "station_code": "ARA",
+          "arrival_min": 981,
+          "departure_min": 991,
+          "day_offset": 0,
+          "halt_min": 10,
+          "distance_km": 270
+        },
+        {
+          "station_code": "BXR",
+          "arrival_min": 1050,
+          "departure_min": 1055,
+          "day_offset": 0,
+          "halt_min": 5,
+          "distance_km": 339
+        },
+        {
+          "station_code": "DDU",
+          "arrival_min": 1134,
+          "departure_min": 1144,
+          "day_offset": 0,
+          "halt_min": 10,
+          "distance_km": 433
+        },
+        {
+          "station_code": "PRYJ",
+          "arrival_min": 1269,
+          "departure_min": 1279,
+          "day_offset": 0,
+          "halt_min": 10,
+          "distance_km": 584
+        },
+        {
+          "station_code": "CNB",
+          "arrival_min": 10,
+          "departure_min": 18,
+          "day_offset": 1,
+          "halt_min": 8,
+          "distance_km": 779
+        },
+        {
+          "station_code": "GZB",
+          "arrival_min": 394,
+          "departure_min": 402,
+          "day_offset": 1,
+          "halt_min": 8,
+          "distance_km": 1194
+        },
+        {
+          "station_code": "ANVT",
+          "arrival_min": 414,
+          "departure_min": 414,
+          "day_offset": 1,
+          "halt_min": 0,
+          "distance_km": 1207
+        }
+      ],
+      "delay_profile": {
+        "normal": {
+          "median_min": 36,
+          "p90_min": 116
+        },
+        "fog": {
+          "median_min": 104,
+          "p90_min": 268
+        }
+      }
+    },
+    {
+      "train_no": "15658",
+      "name": "Brahmaputra Mail (Up)",
+      "train_type": "Mail/Express",
+      "days_of_run": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat",
+        "Sun"
+      ],
+      "classes": [
+        "SL",
+        "3A",
+        "2A"
+      ],
+      "stops": [
+        {
+          "station_code": "MLDT",
+          "arrival_min": 210,
+          "departure_min": 210,
+          "day_offset": 0,
+          "halt_min": 0,
+          "distance_km": 0
+        },
+        {
+          "station_code": "SBG",
+          "arrival_min": 319,
+          "departure_min": 329,
+          "day_offset": 0,
+          "halt_min": 10,
+          "distance_km": 95
+        },
+        {
+          "station_code": "BGP",
+          "arrival_min": 407,
+          "departure_min": 415,
+          "day_offset": 0,
+          "halt_min": 8,
+          "distance_km": 169
+        },
+        {
+          "station_code": "JMP",
+          "arrival_min": 477,
+          "departure_min": 487,
+          "day_offset": 0,
+          "halt_min": 10,
+          "distance_km": 222
+        },
+        {
+          "station_code": "KIUL",
+          "arrival_min": 541,
+          "departure_min": 546,
+          "day_offset": 0,
+          "halt_min": 5,
+          "distance_km": 267
+        },
+        {
+          "station_code": "MKA",
+          "arrival_min": 584,
+          "departure_min": 592,
+          "day_offset": 0,
+          "halt_min": 8,
+          "distance_km": 301
+        },
+        {
+          "station_code": "PNBE",
+          "arrival_min": 697,
+          "departure_min": 702,
+          "day_offset": 0,
+          "halt_min": 5,
+          "distance_km": 390
+        },
+        {
+          "station_code": "ARA",
+          "arrival_min": 757,
+          "departure_min": 765,
+          "day_offset": 0,
+          "halt_min": 8,
+          "distance_km": 439
+        },
+        {
+          "station_code": "BXR",
+          "arrival_min": 842,
+          "departure_min": 845,
+          "day_offset": 0,
+          "halt_min": 3,
+          "distance_km": 508
+        },
+        {
+          "station_code": "DDU",
+          "arrival_min": 960,
+          "departure_min": 965,
+          "day_offset": 0,
+          "halt_min": 5,
+          "distance_km": 602
+        },
+        {
+          "station_code": "PRYJ",
+          "arrival_min": 1135,
+          "departure_min": 1150,
+          "day_offset": 0,
+          "halt_min": 15,
+          "distance_km": 753
+        },
+        {
+          "station_code": "CNB",
+          "arrival_min": 1373,
+          "departure_min": 1383,
+          "day_offset": 0,
+          "halt_min": 10,
+          "distance_km": 948
+        },
+        {
+          "station_code": "TDL",
+          "arrival_min": 221,
+          "departure_min": 226,
+          "day_offset": 1,
+          "halt_min": 5,
+          "distance_km": 1179
+        },
+        {
+          "station_code": "ALJN",
+          "arrival_min": 317,
+          "departure_min": 332,
+          "day_offset": 1,
+          "halt_min": 15,
+          "distance_km": 1256
+        },
+        {
+          "station_code": "GZB",
+          "arrival_min": 462,
+          "departure_min": 467,
+          "day_offset": 1,
+          "halt_min": 5,
+          "distance_km": 1363
+        },
+        {
+          "station_code": "NDLS",
+          "arrival_min": 496,
+          "departure_min": 496,
+          "day_offset": 1,
+          "halt_min": 0,
+          "distance_km": 1388
+        }
+      ],
+      "delay_profile": {
+        "normal": {
+          "median_min": 28,
+          "p90_min": 185
+        },
+        "fog": {
+          "median_min": 206,
+          "p90_min": 494
+        }
+      }
+    },
+    {
+      "train_no": "22347",
+      "name": "Howrah - Patna Vande Bharat Express",
+      "train_type": "Vande Bharat",
+      "days_of_run": [
+        "Mon",
+        "Tue",
+        "Thu",
+        "Fri",
+        "Sat",
+        "Sun"
+      ],
+      "classes": [
+        "CC"
+      ],
+      "stops": [
+        {
+          "station_code": "HWH",
+          "arrival_min": 950,
+          "departure_min": 950,
+          "day_offset": 0,
+          "halt_min": 0,
+          "distance_km": 0
+        },
+        {
+          "station_code": "BWN",
+          "arrival_min": 1023,
+          "departure_min": 1028,
+          "day_offset": 0,
+          "halt_min": 5,
+          "distance_km": 95
+        },
+        {
+          "station_code": "DGR",
+          "arrival_min": 1071,
+          "departure_min": 1073,
+          "day_offset": 0,
+          "halt_min": 2,
+          "distance_km": 158
+        },
+        {
+          "station_code": "ASN",
+          "arrival_min": 1106,
+          "departure_min": 1108,
+          "day_offset": 0,
+          "halt_min": 2,
+          "distance_km": 200
+        },
+        {
+          "station_code": "JSME",
+          "arrival_min": 1194,
+          "departure_min": 1197,
+          "day_offset": 0,
+          "halt_min": 3,
+          "distance_km": 311
+        },
+        {
+          "station_code": "JAJ",
+          "arrival_min": 1228,
+          "departure_min": 1230,
+          "day_offset": 0,
+          "halt_min": 2,
+          "distance_km": 355
+        },
+        {
+          "station_code": "KIUL",
+          "arrival_min": 1267,
+          "departure_min": 1269,
+          "day_offset": 0,
+          "halt_min": 2,
+          "distance_km": 409
+        },
+        {
+          "station_code": "MKA",
+          "arrival_min": 1293,
+          "departure_min": 1296,
+          "day_offset": 0,
+          "halt_min": 3,
+          "distance_km": 443
+        },
+        {
+          "station_code": "PNBE",
+          "arrival_min": 1361,
+          "departure_min": 1361,
+          "day_offset": 0,
+          "halt_min": 0,
+          "distance_km": 532
+        }
+      ],
+      "delay_profile": {
+        "normal": {
+          "median_min": 10,
+          "p90_min": 27
+        },
+        "fog": {
+          "median_min": 62,
+          "p90_min": 139
+        }
+      }
+    },
+    {
+      "train_no": "12351",
+      "name": "Howrah - Patna Overnight Superfast",
+      "train_type": "Superfast",
+      "days_of_run": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat",
+        "Sun"
+      ],
+      "classes": [
+        "SL",
+        "3A",
+        "2A"
+      ],
+      "stops": [
+        {
+          "station_code": "HWH",
+          "arrival_min": 1225,
+          "departure_min": 1225,
+          "day_offset": 0,
+          "halt_min": 0,
+          "distance_km": 0
+        },
+        {
+          "station_code": "BWN",
+          "arrival_min": 1308,
+          "departure_min": 1313,
+          "day_offset": 0,
+          "halt_min": 5,
+          "distance_km": 95
+        },
+        {
+          "station_code": "DGR",
+          "arrival_min": 1366,
+          "departure_min": 1368,
+          "day_offset": 0,
+          "halt_min": 2,
+          "distance_km": 158
+        },
+        {
+          "station_code": "ASN",
+          "arrival_min": 1405,
+          "departure_min": 1415,
+          "day_offset": 0,
+          "halt_min": 10,
+          "distance_km": 200
+        },
+        {
+          "station_code": "JSME",
+          "arrival_min": 72,
+          "departure_min": 80,
+          "day_offset": 1,
+          "halt_min": 8,
+          "distance_km": 311
+        },
+        {
+          "station_code": "JAJ",
+          "arrival_min": 121,
+          "departure_min": 126,
+          "day_offset": 1,
+          "halt_min": 5,
+          "distance_km": 355
+        },
+        {
+          "station_code": "KIUL",
+          "arrival_min": 178,
+          "departure_min": 183,
+          "day_offset": 1,
+          "halt_min": 5,
+          "distance_km": 409
+        },
+        {
+          "station_code": "MKA",
+          "arrival_min": 214,
+          "departure_min": 226,
+          "day_offset": 1,
+          "halt_min": 12,
+          "distance_km": 443
+        },
+        {
+          "station_code": "PNBE",
+          "arrival_min": 308,
+          "departure_min": 308,
+          "day_offset": 1,
+          "halt_min": 0,
+          "distance_km": 532
+        }
+      ],
+      "delay_profile": {
+        "normal": {
+          "median_min": 19,
+          "p90_min": 63
+        },
+        "fog": {
+          "median_min": 96,
+          "p90_min": 281
+        }
+      }
+    }
+  ]
+}
