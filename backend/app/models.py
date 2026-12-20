@@ -11,6 +11,11 @@ VALID_TRAVEL_CLASSES: tuple[str, ...] = ("SL", "3A", "2A", "CC")
 AvailabilityStatus = Literal["CNF", "RAC", "WL"]
 QuotaType = Literal["GNWL", "PQWL"]
 Season = Literal["normal", "fog"]
+VALID_SEASONS: tuple[str, ...] = ("normal", "fog")
+StrategyType = Literal["DIRECT", "SPLIT_QUOTA_SAME_TRAIN", "TRANSFER_1HOP"]
+RiskTier = Literal["LOW", "MEDIUM", "HIGH", "SAME_TRAIN"]
+SortBy = Literal["recommended", "fastest", "cheapest", "safest"]
+VALID_SORT_BY: tuple[str, ...] = ("recommended", "fastest", "cheapest", "safest")
 
 
 class Station(BaseModel):
@@ -119,3 +124,87 @@ class CorridorSummary(BaseModel):
     station_count: int
     train_count: int
     disclaimer: str
+
+
+class RouteLeg(BaseModel):
+    train_no: str
+    name: str
+    train_type: str
+    from_code: str
+    to_code: str
+    travel_date: str
+    travel_class: TravelClass
+    departure_time: str = Field(..., description="HH:MM (24-hour)")
+    arrival_time: str = Field(..., description="HH:MM (24-hour)")
+    departure_day_offset: int = Field(..., ge=0)
+    arrival_day_offset: int = Field(..., ge=0)
+    duration_min: int = Field(..., gt=0)
+    duration_label: str
+    distance_km: int = Field(..., gt=0)
+    stops_count: int = Field(..., ge=2)
+    fare_inr: int = Field(..., gt=0)
+    from_halt_min: int = Field(..., ge=0)
+    to_halt_min: int = Field(..., ge=0)
+    availability: AvailabilitySnapshot
+    delay_profile: DelayProfile
+
+
+class DelayRisk(BaseModel):
+    season: Season
+    risk_tier: RiskTier
+    miss_probability: float = Field(..., ge=0.0, le=1.0)
+    layover_min: int | None = None
+    inbound_median_min: int | None = None
+    inbound_p90_min: int | None = None
+    effective_buffer_min: int | None = None
+    risk_reason: str
+
+
+class ScoreBreakdown(BaseModel):
+    availability_score: float
+    duration_score: float
+    fare_score: float
+    reliability_score: float
+    transfer_penalty: float
+
+
+class JourneyOption(BaseModel):
+    journey_id: str
+    strategy: StrategyType
+    same_train: bool
+    hub_station: str | None = None
+    layover_min: int | None = None
+    is_night_switch: bool = False
+    total_duration_min: int = Field(..., gt=0)
+    total_duration_label: str
+    total_distance_km: int = Field(..., gt=0)
+    total_fare_inr: int = Field(..., gt=0)
+    direct_fare_diff_inr: int | None = None
+    overall_status: str
+    legs: list[RouteLeg] = Field(..., min_length=1)
+    delay_risk: DelayRisk
+    score: float = Field(..., ge=0.0, le=100.0)
+    score_breakdown: ScoreBreakdown
+    warnings: list[str] = Field(default_factory=list)
+
+
+class RouteSearchResponse(BaseModel):
+    source: str
+    dest: str
+    date: str
+    travel_class: TravelClass
+    season: Season
+    sort_by: SortBy
+    min_layover_min: int
+    max_layover_min: int
+    avoid_night_switch: bool
+    senior_friendly: bool
+    confirmed_only: bool
+    count: int
+    total_candidates: int
+    strategy_counts: dict[str, int]
+    filtered_out_counts: dict[str, int]
+    warnings: list[str] = Field(default_factory=list)
+    data_source: str
+    disclaimer: str
+    results: list[JourneyOption]

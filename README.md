@@ -2,9 +2,38 @@
 
 A corridor routing backend designed to explore **split-quota ticketing** (e.g., stitching `GNWL`/`PQWL` segments) and **delay-aware transfers** across busy Indian rail corridors.
 
-> **Current Status — Day 1 (Foundation, Adapter Layer & Corridor Dataset)**
-> Includes the FastAPI backend, pluggable `DataSource` adapter interface, deterministic corridor seed generator, base REST endpoints, and pytest verification suite.
-> Graph search, split-quota stitching, 1-hop routing, Monte Carlo delay simulation, caching/DB, live API integration, auth, and the React UI are intentionally deferred to Days 2–5.
+> **Current Status — Day 2 (Routing Graph, Split-Quota Stitching & Delay-Risk Scoring Engine)**
+> Includes the Day 1 FastAPI foundation + `DataSource` adapter + deterministic corridor seed, plus Day 2 pure-stdlib analytical log-normal delay-risk scoring, same-train split-quota stitching, 1-hop time-expanded routing, constraint filters (`avoid_night_switch`, `senior_friendly`, `confirmed_only`), transparent `0–100` scoring, and `GET /routes/search`.
+> Monte Carlo chart endpoints, Redis/Postgres, live RapidAPI integration, auth, Docker deployment, and the React UI are intentionally deferred to Days 3–5.
+
+## Day 2 Routing Strategies
+
+`GET /routes/search` evaluates three journey strategies over the active `DataSource` adapter:
+
+1. **`DIRECT`**: Direct trains running `source -> dest` on `date` in `travel_class`.
+2. **`SPLIT_QUOTA_SAME_TRAIN`**: For direct trains that are not already `CNF`, evaluates intermediate pivot stops along the *same physical train run* (leg 1 on `date`, leg 2 shifted by `pivot.day_offset - source.day_offset`). Keeps up to the top 2 split pivots per train where combined availability strictly improves over direct (preferring `CNF + CNF`, then higher combined confirmation probability, lowest combined fare, and longer pivot halt). Sets `same_train = true`, `delay_risk.risk_tier = "SAME_TRAIN"` (`miss_probability = 0.0`), and exposes `direct_fare_diff_inr` so any telescopic fare premium is transparent.
+3. **`TRANSFER_1HOP`**: Lightweight time-expanded graph search connecting `(train1: source -> hub)` to `(train2: hub -> dest)` with `train1 != train2` and `min_layover_min <= layover_min <= max_layover_min`. Indexes departures across `date` and `date + 1 day` (expanding automatically if an overnight leg-1 arrival plus `max_layover_min` spills across midnight). Follows Day 1's boarding-date `days_of_run` convention (`d.strftime("%a") in train.days_of_run`). Deduplicates `(train1, hub, train2)` keeping the shortest valid layover.
+
+Both `/routes/direct` and `/routes/search` reuse the shared telescopic fare helper in `backend/app/utils.py`.
+
+### Analytical Log-Normal Delay-Risk Scoring (`backend/app/engine/delay_risk.py`)
+
+Uses only Python stdlib (`math.log`, `math.erf`, `math.sqrt`) to fit a two-point log-normal distribution from the inbound train's seasonal `delay_profile[season]` (`median_min`, `p90_min`):
+
+- $\mu = \ln(m)$
+- $\sigma = (\ln(p_{90}) - \ln(m)) / 1.2815515655$
+- $P(\text{delay} > \text{layover}) = 1 - \Phi\left(\frac{\ln(\text{layover}) - \mu}{\sigma}\right)$, clamped to `[0.0, 1.0]` and rounded to 4 decimals
+- `effective_buffer_min = layover_min - p90_min`
+- Risk tiers: `LOW` (`< 0.10`), `MEDIUM` (`0.10 <= p < 0.30`), `HIGH` (`>= 0.30`), `SAME_TRAIN` (`0.0` for direct / same-train split-quota)
+- Degenerate inputs (`layover_min <= 0`, `median_min <= 0`, `p90_min <= median_min`) are handled safely without domain errors.
+
+### Filters & Transparent Scoring (`0–100`)
+
+- `avoid_night_switch`: Drops `TRANSFER_1HOP` journeys where hub arrival or leg-2 departure falls in `[23:00, 05:00)` (`1380..1439` or `0..299`). Same-train split-quota options are retained with a warning.
+- `senior_friendly`: Drops `TRANSFER_1HOP` journeys with `layover_min < 60`, short intermediate hub halt `< 5 min` (origin/terminus stops with `halt_min == 0` are not treated as brief intermediate halts), or `delay_risk.risk_tier == "HIGH"`.
+- `confirmed_only`: Keeps only journeys where every leg has `status == "CNF"`.
+- Score breakdown: `availability_score` (0–35) + `duration_score` (0–25) + `fare_score` (0–20) + `reliability_score` (0–20) + `transfer_penalty` (`0` direct, `-2` same-train split, `-8` 1-hop, `-11` night-switch 1-hop), clamped to `[0, 100]`.
+- Supported `sort_by` modes: `recommended`, `fastest`, `cheapest`, `safest`.
 
 ## Simulated Data & Adapter Pattern
 
@@ -35,12 +64,18 @@ rail-split-router/
     │   ├── __init__.py
     │   ├── main.py
     │   ├── models.py
-    │   └── adapters/
+    │   ├── utils.py
+    │   ├── adapters/
+    │   │   ├── __init__.py
+    │   │   ├── base.py
+    │   │   └── simulator.py
+    │   └── engine/
     │       ├── __init__.py
-    │       ├── base.py
-    │       └── simulator.py
+    │       ├── delay_risk.py
+    │       └── router.py
     └── tests/
-        └── test_day1_seed.py
+        ├── test_day1_seed.py
+        └── test_day2_routing.py
 ```
 
 ## WSL Ubuntu Setup, Run & Test Commands
@@ -78,4 +113,6 @@ curl "http://127.0.0.1:8000/stations?q=patna"
 curl "http://127.0.0.1:8000/trains?train_type=Rajdhani"
 curl "http://127.0.0.1:8000/trains/12310"
 curl "http://127.0.0.1:8000/routes/direct?source=NDLS&dest=PNBE&date=2026-12-25&travel_class=3A"
+curl "http://127.0.0.1:8000/routes/search?source=NDLS&dest=BGP&date=2026-12-25&travel_class=3A&season=fog"
+curl "http://127.0.0.1:8000/routes/search?source=NDLS&dest=HWH&date=2026-12-25&travel_class=3A&avoid_night_switch=true&senior_friendly=true"
 ```

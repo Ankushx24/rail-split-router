@@ -1,4 +1,4 @@
-"""FastAPI entrypoint for the Day 1 Train Split-Quota & Delay-Aware Routing Engine."""
+"""FastAPI entrypoint for the Train Split-Quota & Delay-Aware Routing Engine."""
 
 from __future__ import annotations
 
@@ -10,13 +10,18 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.adapters.base import DataSource
 from app.adapters.simulator import SimulatorAdapter
+from app.engine.router import RoutingEngine
 from app.models import (
+    VALID_SEASONS,
+    VALID_SORT_BY,
     VALID_TRAVEL_CLASSES,
     CorridorSummary,
     DirectRouteResponse,
+    RouteSearchResponse,
     Station,
     Train,
     TrainSummary,
+    TravelClass,
 )
 
 
@@ -26,18 +31,20 @@ def create_adapter() -> DataSource:
         seed_state = int(os.getenv("SEED_RANDOM_STATE", "42"))
         return SimulatorAdapter(seed_state=seed_state)
     raise ValueError(
-        f"Unsupported DATA_ADAPTER='{adapter_name}'. Day 1 supports: 'simulator'."
+        f"Unsupported DATA_ADAPTER='{adapter_name}'. Supported adapters: 'simulator'."
     )
 
 
 adapter: DataSource = create_adapter()
+router_engine = RoutingEngine(adapter)
 
 app = FastAPI(
     title="Train Split-Quota & Delay-Aware Routing Engine",
-    version="0.1.0",
+    version="0.2.0",
     description=(
-        "Day 1 Foundation API exposing a pluggable DataSource adapter layer over a "
-        "deterministic, simulated Delhi–Patna–Howrah mainline & Bhagalpur loop corridor dataset."
+        "Day 2 API exposing a pluggable DataSource adapter layer, analytical log-normal "
+        "delay-risk scoring, same-train split-quota stitching, and 1-hop time-expanded routing "
+        "over a simulated Delhi–Patna–Howrah mainline & Bhagalpur loop corridor dataset."
     ),
 )
 
@@ -111,13 +118,12 @@ def get_train(train_no: str) -> Train:
     return train
 
 
-@app.get("/routes/direct", response_model=DirectRouteResponse, tags=["Routing"])
-def search_direct_routes(
-    source: str = Query(..., description="Origin station code (e.g., NDLS)"),
-    dest: str = Query(..., description="Destination station code (e.g., PNBE)"),
-    travel_date_str: str = Query(..., alias="date", description="Journey date (YYYY-MM-DD)"),
-    travel_class: str = Query(default="3A", description="Travel class: SL, 3A, 2A, or CC"),
-) -> DirectRouteResponse:
+def _validate_route_basics(
+    source: str,
+    dest: str,
+    travel_date_str: str,
+    travel_class: str,
+) -> tuple[str, str, date, TravelClass]:
     src = source.strip().upper()
     dst = dest.strip().upper()
     cls_upper = travel_class.strip().upper()
@@ -147,14 +153,94 @@ def search_direct_routes(
             detail="Source and destination stations must be different.",
         )
 
+    return src, dst, parsed_date, cls_upper  # type: ignore[return-value]
+
+
+@app.get("/routes/direct", response_model=DirectRouteResponse, tags=["Routing"])
+def search_direct_routes(
+    source: str = Query(..., description="Origin station code (e.g., NDLS)"),
+    dest: str = Query(..., description="Destination station code (e.g., PNBE)"),
+    travel_date_str: str = Query(..., alias="date", description="Journey date (YYYY-MM-DD)"),
+    travel_class: str = Query(default="3A", description="Travel class: SL, 3A, 2A, or CC"),
+) -> DirectRouteResponse:
+    src, dst, parsed_date, cls_upper = _validate_route_basics(
+        source, dest, travel_date_str, travel_class
+    )
     results = adapter.find_direct_trains(src, dst, parsed_date, cls_upper)
     return DirectRouteResponse(
         source=src,
         dest=dst,
         date=parsed_date.isoformat(),
-        travel_class=cls_upper,  # type: ignore[arg-type]
+        travel_class=cls_upper,
         count=len(results),
         data_source=adapter.data_source,
         disclaimer=adapter.disclaimer,
         results=results,
+    )
+
+
+@app.get("/routes/search", response_model=RouteSearchResponse, tags=["Routing"])
+def search_routes(
+    source: str = Query(..., description="Origin station code (e.g., NDLS)"),
+    dest: str = Query(..., description="Destination station code (e.g., BGP)"),
+    travel_date_str: str = Query(..., alias="date", description="Journey date (YYYY-MM-DD)"),
+    travel_class: str = Query(default="3A", description="Travel class: SL, 3A, 2A, or CC"),
+    season: str = Query(default="normal", description="Delay profile season: normal or fog"),
+    min_layover_min: int = Query(default=30, ge=10, le=240, description="Minimum layover in minutes"),
+    max_layover_min: int = Query(default=360, ge=60, le=1440, description="Maximum layover in minutes"),
+    avoid_night_switch: bool = Query(
+        default=False,
+        description="Exclude 1-hop transfers where hub arrival or leg 2 departure is in [23:00, 05:00)",
+    ),
+    senior_friendly: bool = Query(
+        default=False,
+        description="Exclude 1-hop transfers with layover < 60m, short intermediate hub halt < 5m, or HIGH risk",
+    ),
+    confirmed_only: bool = Query(
+        default=False,
+        description="Keep only journeys where every leg has status CNF",
+    ),
+    sort_by: str = Query(
+        default="recommended",
+        description="Sort order: recommended, fastest, cheapest, or safest",
+    ),
+    limit: int = Query(default=15, ge=1, le=50, description="Maximum number of results to return"),
+) -> RouteSearchResponse:
+    src, dst, parsed_date, cls_upper = _validate_route_basics(
+        source, dest, travel_date_str, travel_class
+    )
+
+    season_key = season.strip().lower()
+    if season_key not in VALID_SEASONS:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid season '{season}'. Allowed values: {', '.join(VALID_SEASONS)}.",
+        )
+
+    sort_key = sort_by.strip().lower()
+    if sort_key not in VALID_SORT_BY:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid sort_by '{sort_by}'. Allowed values: {', '.join(VALID_SORT_BY)}.",
+        )
+
+    if min_layover_min > max_layover_min:
+        raise HTTPException(
+            status_code=400,
+            detail="min_layover_min cannot be greater than max_layover_min.",
+        )
+
+    return router_engine.search(
+        source=src,
+        dest=dst,
+        travel_date=parsed_date,
+        travel_class=cls_upper,
+        season=season_key,  # type: ignore[arg-type]
+        min_layover_min=min_layover_min,
+        max_layover_min=max_layover_min,
+        avoid_night_switch=avoid_night_switch,
+        senior_friendly=senior_friendly,
+        confirmed_only=confirmed_only,
+        sort_by=sort_key,  # type: ignore[arg-type]
+        limit=limit,
     )
