@@ -208,3 +208,67 @@ class RouteSearchResponse(BaseModel):
     data_source: str
     disclaimer: str
     results: list[JourneyOption]
+
+
+class HistogramBin(BaseModel):
+    label: str
+    start_min: int
+    end_min: int | None = None
+    count: int = Field(..., ge=0)
+    pct: float = Field(..., ge=0.0, le=100.0)
+    cumulative_pct: float = Field(..., ge=0.0, le=100.0)
+
+
+class LayoverSensitivityPoint(BaseModel):
+    layover_min: int = Field(..., gt=0)
+    analytical_miss_prob: float = Field(..., ge=0.0, le=1.0)
+    simulated_miss_prob: float = Field(..., ge=0.0, le=1.0)
+
+
+class MonteCarloSimulationResponse(BaseModel):
+    train_no: str
+    train_name: str
+    train_type: str
+    season: Season
+    layover_min: int = Field(..., ge=1, le=720)
+    trials: int = Field(..., ge=500, le=10000)
+    seed: int
+    input_median_min: int = Field(..., ge=0)
+    input_p90_min: int = Field(..., ge=0)
+    analytical_miss_prob: float = Field(..., ge=0.0, le=1.0)
+    simulated_miss_prob: float = Field(..., ge=0.0, le=1.0)
+    abs_diff: float = Field(..., ge=0.0, le=1.0)
+    risk_tier: RiskTier
+    risk_reason: str
+    p50_min: float = Field(..., ge=0.0)
+    p75_min: float = Field(..., ge=0.0)
+    p90_min: float = Field(..., ge=0.0)
+    p95_min: float = Field(..., ge=0.0)
+    max_sample_min: float = Field(..., ge=0.0)
+    histogram: list[HistogramBin]
+    layover_sensitivity: list[LayoverSensitivityPoint]
+    data_source: str
+    disclaimer: str
+
+
+class DemoCorridor(BaseModel):
+    label: str
+    source: str
+    dest: str
+    description: str
+    default_class: TravelClass = "3A"
+    default_season: Season = "fog"
+
+
+class CorridorOverviewResponse(BaseModel):
+    corridor_name: str
+    active_adapter: str
+    data_source: str
+    disclaimer: str
+    station_count: int
+    train_count: int
+    overnight_train_count: int
+    branch_counts: dict[str, int]
+    train_type_counts: dict[str, int]
+    route_variants: list[str]
+    demo_corridors: list[DemoCorridor]

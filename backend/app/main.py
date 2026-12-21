@@ -10,13 +10,17 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.adapters.base import DataSource
 from app.adapters.simulator import SimulatorAdapter
+from app.engine.monte_carlo import simulate_transfer_delay
 from app.engine.router import RoutingEngine
 from app.models import (
     VALID_SEASONS,
     VALID_SORT_BY,
     VALID_TRAVEL_CLASSES,
+    CorridorOverviewResponse,
     CorridorSummary,
+    DemoCorridor,
     DirectRouteResponse,
+    MonteCarloSimulationResponse,
     RouteSearchResponse,
     Station,
     Train,
@@ -40,17 +44,21 @@ router_engine = RoutingEngine(adapter)
 
 app = FastAPI(
     title="Train Split-Quota & Delay-Aware Routing Engine",
-    version="0.2.0",
+    version="0.3.0",
     description=(
-        "Day 2 API exposing a pluggable DataSource adapter layer, analytical log-normal "
-        "delay-risk scoring, same-train split-quota stitching, and 1-hop time-expanded routing "
-        "over a simulated Delhi–Patna–Howrah mainline & Bhagalpur loop corridor dataset."
+        "Day 3 API exposing a pluggable DataSource adapter layer, analytical log-normal "
+        "delay-risk scoring, deterministic Monte Carlo delay simulation, same-train "
+        "split-quota stitching, and 1-hop time-expanded routing over a simulated "
+        "Delhi–Patna–Howrah mainline & Bhagalpur loop corridor dataset."
     ),
 )
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -66,6 +74,82 @@ def health_check() -> CorridorSummary:
         station_count=len(adapter.get_stations()),
         train_count=len(adapter.get_trains()),
         disclaimer=adapter.disclaimer,
+    )
+
+
+DEMO_CORRIDORS: list[DemoCorridor] = [
+    DemoCorridor(
+        label="NDLS → BGP",
+        source="NDLS",
+        dest="BGP",
+        description="Mainline + Sahibganj loop branch with split-quota & Patna/Kiul hubs",
+        default_class="3A",
+        default_season="fog",
+    ),
+    DemoCorridor(
+        label="NDLS → HWH",
+        source="NDLS",
+        dest="HWH",
+        description="Full trunk corridor comparing direct Rajdhani/SF vs 1-hop transfers",
+        default_class="3A",
+        default_season="fog",
+    ),
+    DemoCorridor(
+        label="NDLS → PNBE",
+        source="NDLS",
+        dest="PNBE",
+        description="High-demand overnight route ideal for split-quota & fog-delay inspection",
+        default_class="3A",
+        default_season="fog",
+    ),
+    DemoCorridor(
+        label="PNBE → HWH",
+        source="PNBE",
+        dest="HWH",
+        description="Eastern mainline & Malda loop corridor options",
+        default_class="3A",
+        default_season="normal",
+    ),
+]
+
+
+@app.get("/corridor/overview", response_model=CorridorOverviewResponse, tags=["Corridor"])
+def corridor_overview() -> CorridorOverviewResponse:
+    stations = adapter.get_stations()
+    trains = adapter.get_trains()
+
+    branch_counts: dict[str, int] = {}
+    for station in stations:
+        branch_counts[station.branch] = branch_counts.get(station.branch, 0) + 1
+
+    train_type_counts: dict[str, int] = {}
+    overnight_count = 0
+    for train in trains:
+        train_type_counts[train.train_type] = train_type_counts.get(train.train_type, 0) + 1
+        if train.stops[-1].day_offset > train.stops[0].day_offset:
+            overnight_count += 1
+
+    loop_stations = branch_counts.get("loop", 0)
+    mainline_stations = branch_counts.get("mainline", 0)
+    route_variants = [
+        f"Mainline ({mainline_stations} stations): NDLS–CNB–PRYJ–DDU–PNBE–KIUL–JSME–ASN–HWH",
+        f"Sahibganj / Bhagalpur Loop ({loop_stations} stations): KIUL–JMP–BGP–SBG–MLDT",
+        f"{overnight_count} overnight trains crossing midnight (day_offset rollover)",
+        "Routing strategies: DIRECT, SPLIT_QUOTA_SAME_TRAIN, and TRANSFER_1HOP",
+    ]
+
+    return CorridorOverviewResponse(
+        corridor_name="Delhi–Patna–Howrah Mainline & Bhagalpur Loop",
+        active_adapter=adapter.name,
+        data_source=adapter.data_source,
+        disclaimer=adapter.disclaimer,
+        station_count=len(stations),
+        train_count=len(trains),
+        overnight_train_count=overnight_count,
+        branch_counts=branch_counts,
+        train_type_counts=train_type_counts,
+        route_variants=route_variants,
+        demo_corridors=DEMO_CORRIDORS,
     )
 
 
@@ -243,4 +327,73 @@ def search_routes(
         confirmed_only=confirmed_only,
         sort_by=sort_key,  # type: ignore[arg-type]
         limit=limit,
+    )
+
+
+@app.get("/routes/simulate", response_model=MonteCarloSimulationResponse, tags=["Routing"])
+def simulate_route_delay(
+    train_no: str = Query(..., description="Inbound train number (e.g., 12310)"),
+    season: str = Query(default="fog", description="Delay profile season: normal or fog"),
+    layover_min: int = Query(..., description="Transfer layover buffer in minutes (1..720)"),
+    trials: int = Query(default=2000, description="Number of Monte Carlo trials (500..10000)"),
+    seed: int = Query(default=42, description="Deterministic PRNG seed"),
+) -> MonteCarloSimulationResponse:
+    season_key = season.strip().lower()
+    if season_key not in VALID_SEASONS:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid season '{season}'. Allowed values: {', '.join(VALID_SEASONS)}.",
+        )
+
+    if not (1 <= layover_min <= 720):
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid layover_min '{layover_min}'. Must be between 1 and 720 minutes.",
+        )
+
+    if not (500 <= trials <= 10000):
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid trials '{trials}'. Must be between 500 and 10000.",
+        )
+
+    train_id = train_no.strip()
+    train = adapter.get_train(train_id)
+    if train is None:
+        raise HTTPException(status_code=404, detail=f"Train '{train_id}' not found.")
+
+    metrics = adapter.get_delay_profile(train.train_no, season_key)
+    sim = simulate_transfer_delay(
+        median_min=metrics.median_min,
+        p90_min=metrics.p90_min,
+        layover_min=layover_min,
+        trials=trials,
+        seed=seed,
+        season=season_key,  # type: ignore[arg-type]
+    )
+
+    return MonteCarloSimulationResponse(
+        train_no=train.train_no,
+        train_name=train.name,
+        train_type=train.train_type,
+        season=season_key,  # type: ignore[arg-type]
+        layover_min=layover_min,
+        trials=trials,
+        seed=seed,
+        input_median_min=metrics.median_min,
+        input_p90_min=metrics.p90_min,
+        analytical_miss_prob=sim.analytical_miss_prob,
+        simulated_miss_prob=sim.simulated_miss_prob,
+        abs_diff=sim.abs_diff,
+        risk_tier=sim.risk_tier,
+        risk_reason=sim.risk_reason,
+        p50_min=sim.p50_min,
+        p75_min=sim.p75_min,
+        p90_min=sim.p90_min,
+        p95_min=sim.p95_min,
+        max_sample_min=sim.max_sample_min,
+        histogram=sim.histogram,
+        layover_sensitivity=sim.layover_sensitivity,
+        data_source=adapter.data_source,
+        disclaimer=adapter.disclaimer,
     )
