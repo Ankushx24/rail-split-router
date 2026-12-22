@@ -1,0 +1,46 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      DATA_ADAPTER: ${DATA_ADAPTER:-simulator}
+      SEED_RANDOM_STATE: ${SEED_RANDOM_STATE:-42}
+      CACHE_TTL_SEC: ${CACHE_TTL_SEC:-60}
+      CACHE_MAX_SIZE: ${CACHE_MAX_SIZE:-256}
+    expose:
+      - "8000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3).read()",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - rail-net
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: /api
+    ports:
+      - "8080:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - rail-net
+    restart: unless-stopped
+
+networks:
+  rail-net:
+    driver: bridge

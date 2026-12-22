@@ -1,147 +1,141 @@
 # Train Split-Quota & Delay-Aware Routing Engine
 
-A corridor routing engine and interactive dashboard designed to explore **split-quota ticketing** (e.g., stitching `GNWL`/`PQWL` segments), **Monte Carlo delay simulation**, and **delay-aware transfers** across busy Indian rail corridors.
+A full-stack corridor routing engine and interactive dashboard for exploring **same-train split-quota ticketing** (`GNWL`/`PQWL` stitching), **1-hop time-expanded transfers**, **analytical log-normal delay-risk scoring**, and **deterministic Monte Carlo delay simulation** across the Delhi–Patna–Howrah mainline and Bhagalpur/Sahibganj loop corridor.
 
-> **Current Status — Day 3 (Monte Carlo Delay Simulation Engine + React/Vite Interactive Dashboard)**
-> Builds on Day 1 (FastAPI foundation + `DataSource` adapter + deterministic corridor seed) and Day 2 (analytical log-normal delay-risk scoring, same-train split-quota stitching, 1-hop time-expanded routing, constraint filters, and `GET /routes/search`) with:
-> - Pure-stdlib deterministic **Monte Carlo log-normal delay simulator** (`backend/app/engine/monte_carlo.py`)
-> - New endpoints: **`GET /routes/simulate`** and **`GET /corridor/overview`**
-> - Interactive **React + Vite + Tailwind CSS + Recharts** dashboard (`frontend/`) with searchable stations, demo corridor chips, constraint toggles, transparent score breakdowns, and a live Monte Carlo Simulation modal.
->
-> Docker/Compose deployment, Redis/Postgres, live RapidAPI integration, authentication, and cloud deploy configs remain intentionally deferred to Days 4–5.
+> **Data Disclaimer:** All timetables (`24` stations, `34` trains), availability snapshots (`CNF` / `RAC` / `WL`), and seasonal delay profiles (`normal` vs `fog`) are **deterministically simulated** from `backend/data/corridor_seed.json` (`data_source: "simulated_corridor_seed"`). No IRCTC scraping or live ticket data is used. A ready-to-implement `ExternalApiAdapterStub` documents the exact contract for swapping in a licensed live rail API later.
 
-## Day 3 — Monte Carlo Delay Simulation (`backend/app/engine/monte_carlo.py`)
+## Feature Highlights
 
-Uses only Python stdlib (`random.Random`, `math.log`, `math.exp`, `math.floor`) to sample delays from the same two-point log-normal parameterization (`median_min`, `p90_min`, `Z_90 = 1.2815515655`) used by Day 2's analytical scorer (`delay_risk.py`):
+- **3 Routing Strategies:** `DIRECT`, `SPLIT_QUOTA_SAME_TRAIN` (up to 2 strictly improving pivot splits per train with telescopic fare delta), and `TRANSFER_1HOP` (midnight-rollover-safe time-expanded search).
+- **Analytical + Monte Carlo Delay Risk:** Pure-stdlib two-point log-normal survival model (`delay_risk.py`) paired with deterministic Monte Carlo simulation (`monte_carlo.py`), percentiles (`p50`/`p75`/`p90`/`p95`/`max`), 15-minute delay histogram, and layover sensitivity curve.
+- **Constraint Filters & Transparent Scoring:** `avoid_night_switch` (`[23:00, 05:00)`), `senior_friendly`, `confirmed_only`, `sort_by` (`recommended`, `fastest`, `cheapest`, `safest`), and full `0–100` score breakdowns.
+- **Interactive Dashboard:** React 18 + Vite + Tailwind CSS + Recharts frontend with searchable station pickers, 4 demo corridor presets, filter controls, and a live Monte Carlo simulation modal.
+- **Hardened Backend (Day 4):**
+  - Thread-safe bounded FIFO in-memory TTL cache (`backend/app/cache.py`, configurable via `CACHE_TTL_SEC` / `CACHE_MAX_SIZE`, disable-able with `CACHE_TTL_SEC=0`).
+  - `X-Process-Time-Ms` response timing middleware and live `cache` stats in `GET /health`.
+  - Pluggable `DataSource` layer supporting `DATA_ADAPTER=simulator` (default) and `DATA_ADAPTER=external_stub` (returns structured HTTP `501`).
+  - Multi-stage Dockerfiles, Nginx `/api/` reverse proxy, `docker-compose.yml`, and GitHub Actions CI.
 
-- `simulated_miss_prob`: fraction of samples strictly greater than `layover_min` (rounded to 4 decimals)
-- `analytical_miss_prob`: cross-checked directly against `assess_delay_risk(...)`
-- `abs_diff`: `|simulated_miss_prob - analytical_miss_prob|`
-- Distribution percentiles: `p50_min`, `p75_min`, `p90_min`, `p95_min`, `max_sample_min`
-- Histogram: 15-minute buckets over `[0, 180)` plus `180+` overflow bin with `{ label, start_min, end_min, count, pct, cumulative_pct }`
-- Layover sensitivity curve: sweeps `[15, 30, 45, 60, 90, 120, 150, 180, 240]` minutes returning `{ layover_min, analytical_miss_prob, simulated_miss_prob }`
-- Cleanly handles degenerate inputs (`median_min <= 0`, `p90_min <= median_min`, zero-variance distributions) without domain errors.
+## Measured Benchmarks
+
+Measured inside WSL Ubuntu via `backend/.venv/bin/python scripts/bench_routing.py` (`Python 3.12.3 | Linux x86_64 | cold_runs=20, warm_runs=50, cache_ttl_sec=60.0, cache_max_size=256`, FastAPI `TestClient` in-process HTTP round-trip, `date=2026-12-25`):
+
+| Workload | Cold Median (ms) | Cold p95 (ms) | Warm Median (ms) | Warm p95 (ms) | Speedup |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Search `NDLS → BGP` (3A, fog) | 11.09 | 12.39 | 4.68 | 5.10 | 2.4x |
+| Search `NDLS → HWH` (3A, fog) | 10.30 | 10.86 | 4.84 | 5.20 | 2.1x |
+| Search `NDLS → PNBE` (3A, fog) | 18.16 | 21.47 | 4.83 | 5.31 | 3.8x |
+| Search `PNBE → HWH` (3A, normal) | 9.60 | 10.37 | 4.79 | 6.94 | 2.0x |
+| Simulate `12310` (fog, 60m, 2000 trials) | 7.16 | 7.90 | 4.68 | 5.47 | 1.5x |
+| Simulate `12310` (fog, 60m, 5000 trials) | 10.32 | 10.97 | 4.54 | 5.03 | 2.3x |
+
+*Note:* Warm numbers include FastAPI `TestClient` HTTP/JSON round-trip overhead (~4.5 ms baseline in-process); cache hits bypass routing graph expansion and Monte Carlo sampling completely.
 
 ## API Endpoints
 
 | Endpoint | Description |
 | --- | --- |
-| `GET /health` | Health check, active adapter, station/train counts, and simulated-data disclaimer |
-| `GET /corridor/overview` | Corridor metadata, branch/train-type counts, overnight run count, route variants, and 4 curated demo corridors (`NDLS → BGP`, `NDLS → HWH`, `NDLS → PNBE`, `PNBE → HWH`) |
-| `GET /stations` | Station list with optional `?q=` code/name filter |
-| `GET /trains` | Train summary list with optional `?train_type=` filter |
-| `GET /trains/{train_no}` | Full train timetable stops and seasonal delay profile |
+| `GET /health` | Health status, active adapter, station/train counts, disclaimer, and live `cache` stats |
+| `GET /corridor/overview` | Corridor metadata, branch/train-type counts, overnight count, and 4 demo corridors |
+| `GET /stations` | Station list with optional `?q=` code/name search |
+| `GET /trains` | Train summaries with optional `?train_type=` filter |
+| `GET /trains/{train_no}` | Full timetable stops and seasonal delay profile |
 | `GET /routes/direct` | Direct trains for `(source, dest, date, travel_class)` |
-| `GET /routes/search` | Ranked `DIRECT`, `SPLIT_QUOTA_SAME_TRAIN`, and `TRANSFER_1HOP` journeys with `season`, `avoid_night_switch`, `senior_friendly`, `confirmed_only`, `min_layover_min`, `max_layover_min`, and `sort_by` |
-| `GET /routes/simulate` | Monte Carlo simulation for `(train_no, season, layover_min [1..720], trials [500..10000], seed)` returning KPIs, histogram bins, and layover sensitivity curve |
+| `GET /routes/search` | Ranked `DIRECT`, `SPLIT_QUOTA_SAME_TRAIN`, and `TRANSFER_1HOP` journeys (cached) |
+| `GET /routes/simulate` | Deterministic Monte Carlo simulation & sensitivity curve (cached) |
 
-CORS allows both `http://localhost:5173` and `http://127.0.0.1:5173`.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the Mermaid system diagram, mathematical derivations, telescopic fare slabs, and scoring weights.
 
-## Day 2 Routing Strategies & Scoring
+## Quick Start — Docker Compose
 
-`GET /routes/search` evaluates three journey strategies over the active `DataSource` adapter:
-
-1. **`DIRECT`**: Direct trains running `source -> dest` on `date` in `travel_class`.
-2. **`SPLIT_QUOTA_SAME_TRAIN`**: For direct trains not already `CNF`, evaluates intermediate pivot stops along the *same physical train run* (leg 2 date shifted by `pivot.day_offset - source.day_offset`). Retains up to the top 2 split pivots per train that strictly improve availability over direct. Sets `same_train = true`, `delay_risk.risk_tier = "SAME_TRAIN"` (`miss_probability = 0.0`), and exposes `direct_fare_diff_inr`.
-3. **`TRANSFER_1HOP`**: Lightweight time-expanded graph search connecting `(train1: source -> hub)` to `(train2: hub -> dest)` with `train1 != train2` and `min_layover_min <= layover_min <= max_layover_min`. Handles midnight rollover cleanly and deduplicates `(train1, hub, train2)` keeping the shortest valid layover.
-
-Score breakdown (`0–100`): `availability_score` (0–35) + `duration_score` (0–25) + `fare_score` (0–20) + `reliability_score` (0–20) + `transfer_penalty` (`0` direct, `-2` same-train split, `-8` 1-hop, `-11` night-switch 1-hop), clamped to `[0, 100]`.
-
-## Simulated Data & Adapter Pattern
-
-- **Honest data label:** All schedules, availability snapshots (`CNF` / `RAC` / `WL` + `GNWL` / `PQWL`), and seasonal delay profiles (`normal` / `fog`) are **simulated** from a deterministic corridor seed (`data_source: "simulated_corridor_seed"`).
-- **Pluggable `DataSource` adapter:** `backend/app/adapters/base.py` defines the provider contract; `SimulatorAdapter` (`backend/app/adapters/simulator.py`) hashes `(SEED_RANDOM_STATE, train_no, from_code, to_code, travel_class, travel_date)` via SHA-256 for deterministic outputs.
-
-## Corridor Summary
-
-- **Stations (24):** Delhi–Patna–Howrah mainline (`NDLS`, `ANVT`, `GZB`, `ALJN`, `TDL`, `ETW`, `CNB`, `PRYJ`, `DDU`, `BXR`, `ARA`, `PNBE`, `MKA`, `KIUL`, `JAJ`, `JSME`, `ASN`, `DGR`, `BWN`, `HWH`) plus the Sahibganj loop branch east of `KIUL` (`JMP`, `BGP`, `SBG`, `MLDT`).
-- **Trains (34):** Mix of `Rajdhani`, `Vande Bharat`, `Superfast`, and `Mail/Express` services in both directions, including overnight trains crossing midnight (`day_offset` rollover).
-
-## Project Structure
-
-```text
-rail-split-router/
-├── .gitignore
-├── README.md
-├── backend/
-│   ├── .env.example
-│   ├── requirements.txt
-│   ├── data/
-│   │   └── corridor_seed.json
-│   ├── scripts/
-│   │   └── seed_corridor.py
-│   ├── app/
-│   │   ├── __init__.py
-│   │   ├── main.py
-│   │   ├── models.py
-│   │   ├── utils.py
-│   │   ├── adapters/
-│   │   │   ├── __init__.py
-│   │   │   ├── base.py
-│   │   │   └── simulator.py
-│   │   └── engine/
-│   │       ├── __init__.py
-│   │       ├── delay_risk.py
-│   │       ├── monte_carlo.py
-│   │       └── router.py
-│   └── tests/
-│       ├── test_day1_seed.py
-│       ├── test_day2_routing.py
-│       └── test_day3_monte_carlo.py
-└── frontend/
-    ├── .env.example
-    ├── index.html
-    ├── package.json
-    ├── vite.config.js
-    └── src/
-        ├── main.jsx
-        ├── index.css
-        ├── App.jsx
-        ├── api/
-        │   └── client.js
-        └── components/
-            ├── StationSelect.jsx
-            ├── JourneyCard.jsx
-            └── DelaySimulationModal.jsx
+```bash
+cd ~/Projects/rail-split-router
+docker compose up --build
 ```
 
-## WSL Ubuntu Setup & Run Commands (2 Terminals)
+- Web UI: `http://localhost:8080` (Nginx serves SPA and proxies `/api/*` to `backend:8000/*`)
+- Default env overrides: `DATA_ADAPTER=simulator`, `CACHE_TTL_SEC=60`, `CACHE_MAX_SIZE=256`
 
-Run all commands inside **native WSL Ubuntu** at `~/Projects/rail-split-router`:
+To stop and clean up:
+
+```bash
+docker compose down
+```
+
+## Local Development (WSL Ubuntu)
+
+Run inside native WSL Ubuntu at `~/Projects/rail-split-router`:
 
 ### Terminal 1 — FastAPI Backend (`http://127.0.0.1:8000`)
 
 ```bash
 cd ~/Projects/rail-split-router/backend
+python3 -m venv .venv            # first time only
 source .venv/bin/activate
+pip install -r requirements.txt  # first time only
+cp .env.example .env             # optional
 uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-First-time backend setup:
+Run tests & benchmarks:
+
 ```bash
 cd ~/Projects/rail-split-router/backend
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
-python scripts/seed_corridor.py
-pytest -v
+.venv/bin/pytest -v
+.venv/bin/python scripts/bench_routing.py
 ```
 
 ### Terminal 2 — React/Vite Frontend (`http://127.0.0.1:5173`)
 
 ```bash
 cd ~/Projects/rail-split-router/frontend
-npm install   # first time only
+npm ci          # first time only
 npm run dev
 ```
 
-Optional: copy `frontend/.env.example` to `frontend/.env` to customize `VITE_API_BASE_URL` (defaults to `http://127.0.0.1:8000`).
+Frontend defaults to `VITE_API_BASE_URL=http://127.0.0.1:8000` in development and `/api` inside Docker builds.
 
-### Example API Smoke Tests
+## Project Structure
 
-```bash
-curl http://127.0.0.1:8000/corridor/overview
-curl "http://127.0.0.1:8000/routes/search?source=NDLS&dest=BGP&date=2026-12-25&travel_class=3A&season=fog"
-curl "http://127.0.0.1:8000/routes/simulate?train_no=12310&season=fog&layover_min=60&trials=2000"
+```text
+rail-split-router/
+├── .github/workflows/ci.yml
+├── docker-compose.yml
+├── docs/ARCHITECTURE.md
+├── backend/
+│   ├── Dockerfile
+│   ├── .dockerignore
+│   ├── .env.example
+│   ├── requirements.txt
+│   ├── data/corridor_seed.json
+│   ├── scripts/
+│   │   ├── seed_corridor.py
+│   │   └── bench_routing.py
+│   ├── app/
+│   │   ├── cache.py
+│   │   ├── main.py
+│   │   ├── models.py
+│   │   ├── utils.py
+│   │   ├── adapters/{base.py,simulator.py,external_api_stub.py}
+│   │   └── engine/{delay_risk.py,monte_carlo.py,router.py}
+│   └── tests/
+│       ├── test_day1_seed.py
+│       ├── test_day2_routing.py
+│       ├── test_day3_monte_carlo.py
+│       └── test_day4_api_hardening.py
+└── frontend/
+    ├── Dockerfile
+    ├── .dockerignore
+    ├── nginx.conf
+    ├── package.json
+    ├── vite.config.js
+    └── src/
+        ├── api/client.js
+        ├── App.jsx
+        └── components/{StationSelect.jsx,JourneyCard.jsx,DelaySimulationModal.jsx}
 ```
+
+## Suggested GitHub About & Topics
+
+- **About:** Delay-aware Indian rail routing engine comparing direct trains, same-train split-quota stitching (GNWL/PQWL), and 1-hop transfers using log-normal risk scoring, Monte Carlo simulation, FastAPI TTL caching, and React/Vite + Recharts.
+- **Topics:** `fastapi`, `react`, `vite`, `tailwindcss`, `recharts`, `monte-carlo-simulation`, `routing-engine`, `python`, `docker`, `nginx`, `indian-railways`, `time-expanded-graph`

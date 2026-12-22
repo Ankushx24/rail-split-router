@@ -117,6 +117,15 @@ class DirectRouteResponse(BaseModel):
     results: list[DirectTrainResult]
 
 
+class CacheStats(BaseModel):
+    entries: int = Field(..., ge=0)
+    hits: int = Field(..., ge=0)
+    misses: int = Field(..., ge=0)
+    hit_rate: float = Field(..., ge=0.0, le=1.0)
+    ttl_sec: float = Field(..., ge=0.0)
+    max_size: int = Field(..., ge=0)
+
+
 class CorridorSummary(BaseModel):
     status: str
     active_adapter: str
@@ -124,6 +133,7 @@ class CorridorSummary(BaseModel):
     station_count: int
     train_count: int
     disclaimer: str
+    cache: CacheStats
 
 
 class RouteLeg(BaseModel):

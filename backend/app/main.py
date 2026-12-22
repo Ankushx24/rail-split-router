@@ -3,19 +3,24 @@
 from __future__ import annotations
 
 import os
+import time
 from datetime import date
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from app.adapters.base import DataSource
+from app.adapters.external_api_stub import ExternalApiAdapterStub
 from app.adapters.simulator import SimulatorAdapter
+from app.cache import TTLCache, make_cache_key
 from app.engine.monte_carlo import simulate_transfer_delay
 from app.engine.router import RoutingEngine
 from app.models import (
     VALID_SEASONS,
     VALID_SORT_BY,
     VALID_TRAVEL_CLASSES,
+    CacheStats,
     CorridorOverviewResponse,
     CorridorSummary,
     DemoCorridor,
@@ -29,26 +34,39 @@ from app.models import (
 )
 
 
-def create_adapter() -> DataSource:
-    adapter_name = os.getenv("DATA_ADAPTER", "simulator").strip().lower()
-    if adapter_name == "simulator":
+def create_adapter(adapter_name: str | None = None) -> DataSource:
+    resolved = (
+        adapter_name if adapter_name is not None else os.getenv("DATA_ADAPTER", "simulator")
+    ).strip().lower()
+    if resolved == "simulator":
         seed_state = int(os.getenv("SEED_RANDOM_STATE", "42"))
         return SimulatorAdapter(seed_state=seed_state)
+    if resolved == "external_stub":
+        return ExternalApiAdapterStub()
     raise ValueError(
-        f"Unsupported DATA_ADAPTER='{adapter_name}'. Supported adapters: 'simulator'."
+        f"Unsupported DATA_ADAPTER='{resolved}'. "
+        "Supported adapters: 'simulator', 'external_stub'."
     )
+
+
+def create_cache() -> TTLCache:
+    ttl_sec = float(os.getenv("CACHE_TTL_SEC", "60"))
+    max_size = int(os.getenv("CACHE_MAX_SIZE", "256"))
+    return TTLCache(max_size=max_size, ttl_sec=ttl_sec)
 
 
 adapter: DataSource = create_adapter()
 router_engine = RoutingEngine(adapter)
+response_cache: TTLCache = create_cache()
 
 app = FastAPI(
     title="Train Split-Quota & Delay-Aware Routing Engine",
-    version="0.3.0",
+    version="0.4.0",
     description=(
-        "Day 3 API exposing a pluggable DataSource adapter layer, analytical log-normal "
-        "delay-risk scoring, deterministic Monte Carlo delay simulation, same-train "
-        "split-quota stitching, and 1-hop time-expanded routing over a simulated "
+        "Day 4 API exposing a pluggable DataSource adapter layer (SimulatorAdapter + "
+        "ExternalApiAdapterStub), bounded in-memory TTL caching, latency observability, "
+        "analytical log-normal delay-risk scoring, deterministic Monte Carlo delay simulation, "
+        "same-train split-quota stitching, and 1-hop time-expanded routing over a simulated "
         "Delhi–Patna–Howrah mainline & Bhagalpur loop corridor dataset."
     ),
 )
@@ -58,11 +76,36 @@ app.add_middleware(
     allow_origins=[
         "http://localhost:5173",
         "http://127.0.0.1:5173",
+        "http://localhost:8080",
+        "http://127.0.0.1:8080",
     ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def attach_process_time_header(request: Request, call_next):
+    start = time.perf_counter()
+    response = await call_next(request)
+    elapsed_ms = round((time.perf_counter() - start) * 1000.0, 2)
+    response.headers["X-Process-Time-Ms"] = f"{elapsed_ms:.2f}"
+    return response
+
+
+@app.exception_handler(NotImplementedError)
+async def handle_adapter_not_implemented(
+    _request: Request, exc: NotImplementedError
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=501,
+        content={
+            "error": "adapter_not_implemented",
+            "adapter": adapter.name,
+            "detail": str(exc),
+        },
+    )
 
 
 @app.get("/health", response_model=CorridorSummary, tags=["System"])
@@ -74,6 +117,7 @@ def health_check() -> CorridorSummary:
         station_count=len(adapter.get_stations()),
         train_count=len(adapter.get_trains()),
         disclaimer=adapter.disclaimer,
+        cache=CacheStats(**response_cache.stats()),
     )
 
 
@@ -314,7 +358,27 @@ def search_routes(
             detail="min_layover_min cannot be greater than max_layover_min.",
         )
 
-    return router_engine.search(
+    cache_key = make_cache_key(
+        "routes_search",
+        adapter=adapter.name,
+        source=src,
+        dest=dst,
+        date=parsed_date.isoformat(),
+        travel_class=cls_upper,
+        season=season_key,
+        min_layover_min=min_layover_min,
+        max_layover_min=max_layover_min,
+        avoid_night_switch=avoid_night_switch,
+        senior_friendly=senior_friendly,
+        confirmed_only=confirmed_only,
+        sort_by=sort_key,
+        limit=limit,
+    )
+    cached = response_cache.get(cache_key)
+    if cached is not None:
+        return cached
+
+    result = router_engine.search(
         source=src,
         dest=dst,
         travel_date=parsed_date,
@@ -328,6 +392,8 @@ def search_routes(
         sort_by=sort_key,  # type: ignore[arg-type]
         limit=limit,
     )
+    response_cache.set(cache_key, result)
+    return result
 
 
 @app.get("/routes/simulate", response_model=MonteCarloSimulationResponse, tags=["Routing"])
@@ -362,6 +428,19 @@ def simulate_route_delay(
     if train is None:
         raise HTTPException(status_code=404, detail=f"Train '{train_id}' not found.")
 
+    cache_key = make_cache_key(
+        "routes_simulate",
+        adapter=adapter.name,
+        train_no=train.train_no,
+        season=season_key,
+        layover_min=layover_min,
+        trials=trials,
+        seed=seed,
+    )
+    cached = response_cache.get(cache_key)
+    if cached is not None:
+        return cached
+
     metrics = adapter.get_delay_profile(train.train_no, season_key)
     sim = simulate_transfer_delay(
         median_min=metrics.median_min,
@@ -372,7 +451,7 @@ def simulate_route_delay(
         season=season_key,  # type: ignore[arg-type]
     )
 
-    return MonteCarloSimulationResponse(
+    result = MonteCarloSimulationResponse(
         train_no=train.train_no,
         train_name=train.name,
         train_type=train.train_type,
@@ -397,3 +476,5 @@ def simulate_route_delay(
         data_source=adapter.data_source,
         disclaimer=adapter.disclaimer,
     )
+    response_cache.set(cache_key, result)
+    return result

@@ -12,7 +12,11 @@ export class ApiError extends Error {
 }
 
 async function requestJson(path, params = null, signal = undefined) {
-  const url = new URL(`${API_BASE_URL}${path}`);
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  const fullPath = `${API_BASE_URL}${normalizedPath}`;
+  const url = /^https?:\/\//i.test(fullPath)
+    ? new URL(fullPath)
+    : new URL(fullPath, window.location.origin);
   if (params) {
     Object.entries(params).forEach(([key, value]) => {
       if (value !== undefined && value !== null && value !== "") {
