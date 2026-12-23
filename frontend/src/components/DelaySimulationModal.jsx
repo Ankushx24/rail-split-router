@@ -20,7 +20,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { simulateDelay } from "../api/client";
+import { simulateDelay, subscribeSlowRequests } from "../api/client";
 
 const TRIAL_OPTIONS = [1000, 2000, 5000];
 
@@ -103,6 +103,11 @@ export default function DelaySimulationModal({ context, onClose }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [isSlow, setIsSlow] = useState(false);
+
+  useEffect(() => {
+    return subscribeSlowRequests(setIsSlow);
+  }, []);
 
   useEffect(() => {
     if (!context) return;
@@ -319,6 +324,19 @@ export default function DelaySimulationModal({ context, onClose }) {
               </div>
             </div>
           </div>
+
+          {isSlow && loading && !error && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs text-slate-600"
+            >
+              <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-amber-400" />
+              <span>
+                API is starting up (free-tier cold start can take a few seconds)...
+              </span>
+            </div>
+          )}
 
           {error && (
             <div className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">

@@ -23,6 +23,7 @@ import {
   getHealth,
   getStations,
   searchRoutes,
+  subscribeSlowRequests,
 } from "./api/client";
 import DelaySimulationModal from "./components/DelaySimulationModal";
 import JourneyCard from "./components/JourneyCard";
@@ -84,8 +85,13 @@ export default function App() {
   const [searchError, setSearchError] = useState(null);
   const [simContext, setSimContext] = useState(null);
   const [hasSearchedOnce, setHasSearchedOnce] = useState(false);
+  const [isColdStartSlow, setIsColdStartSlow] = useState(false);
 
   const searchAbortRef = useRef(null);
+
+  useEffect(() => {
+    return subscribeSlowRequests(setIsColdStartSlow);
+  }, []);
 
   const runSearch = useCallback(async (params) => {
     if (!params.source || !params.dest || params.source === params.dest) {
@@ -304,6 +310,20 @@ export default function App() {
               <RefreshCw className="h-3.5 w-3.5" />
               Retry Connection
             </button>
+          </div>
+        )}
+
+        {/* Cold-start notice for requests taking > 3s */}
+        {isColdStartSlow && healthStatus !== "offline" && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs text-slate-600 shadow-xs"
+          >
+            <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-amber-400" />
+            <span>
+              API is starting up (free-tier cold start can take a few seconds)...
+            </span>
           </div>
         )}
 

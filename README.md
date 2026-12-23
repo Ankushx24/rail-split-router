@@ -44,7 +44,18 @@ Measured inside WSL Ubuntu via `backend/.venv/bin/python scripts/bench_routing.p
 | `GET /routes/search` | Ranked `DIRECT`, `SPLIT_QUOTA_SAME_TRAIN`, and `TRANSFER_1HOP` journeys (cached) |
 | `GET /routes/simulate` | Deterministic Monte Carlo simulation & sensitivity curve (cached) |
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the Mermaid system diagram, mathematical derivations, telescopic fare slabs, and scoring weights.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the Mermaid system diagram, mathematical derivations, telescopic fare slabs, and scoring weights. For placement/demo preparation see [docs/INTERVIEW_PREP.md](docs/INTERVIEW_PREP.md), and for manual capture instructions see [docs/screenshots/README.md](docs/screenshots/README.md).
+
+## Cloud Deployment (Render + Vercel)
+
+This repo ships ready-to-use deployment configs for free-tier split hosting without changing application code:
+
+- **Backend (Render):** Use root [`render.yaml`](render.yaml) Blueprint (`rootDir: backend`, `buildCommand: pip install -r requirements.txt`, `startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT`, `healthCheckPath: /health`).
+  - Default env vars: `DATA_ADAPTER=simulator`, `CACHE_TTL_SEC=60`.
+  - Set **`CORS_ORIGINS`** (`sync: false`) in the Render dashboard to your exact comma-separated frontend origin(s), e.g. `https://your-app.vercel.app` (no wildcard `*`; defaults to `http://localhost:5173,http://127.0.0.1:5173` locally).
+- **Frontend (Vercel):** Import the repo with **Root Directory** set to `frontend/`. [`frontend/vercel.json`](frontend/vercel.json) provides the SPA rewrite to `/index.html` and security headers matching `frontend/nginx.conf` (`X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`).
+  - Set **`VITE_API_BASE_URL`** in Vercel project settings to your deployed Render URL (e.g. `https://rail-split-router-api.onrender.com`).
+- **Cold-start UX:** Requests taking longer than `3s` display a subtle `"API is starting up (free-tier cold start can take a few seconds)..."` notice in the UI, with a `45s` timeout so waking containers do not immediately fail.
 
 ## Quick Start — Docker Compose
 
@@ -77,11 +88,12 @@ cp .env.example .env             # optional
 uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-Run tests & benchmarks:
+Run tests, smoke check & benchmarks:
 
 ```bash
 cd ~/Projects/rail-split-router/backend
 .venv/bin/pytest -v
+.venv/bin/python scripts/smoke_check.py
 .venv/bin/python scripts/bench_routing.py
 ```
 
@@ -101,7 +113,11 @@ Frontend defaults to `VITE_API_BASE_URL=http://127.0.0.1:8000` in development an
 rail-split-router/
 ├── .github/workflows/ci.yml
 ├── docker-compose.yml
-├── docs/ARCHITECTURE.md
+├── docs/
+│   ├── ARCHITECTURE.md
+│   ├── INTERVIEW_PREP.md
+│   └── screenshots/README.md
+├── render.yaml
 ├── backend/
 │   ├── Dockerfile
 │   ├── .dockerignore
@@ -110,6 +126,7 @@ rail-split-router/
 │   ├── data/corridor_seed.json
 │   ├── scripts/
 │   │   ├── seed_corridor.py
+│   │   ├── smoke_check.py
 │   │   └── bench_routing.py
 │   ├── app/
 │   │   ├── cache.py
@@ -122,11 +139,13 @@ rail-split-router/
 │       ├── test_day1_seed.py
 │       ├── test_day2_routing.py
 │       ├── test_day3_monte_carlo.py
-│       └── test_day4_api_hardening.py
+│       ├── test_day4_api_hardening.py
+│       └── test_day5_deployment.py
 └── frontend/
     ├── Dockerfile
     ├── .dockerignore
     ├── nginx.conf
+    ├── vercel.json
     ├── package.json
     ├── vite.config.js
     └── src/

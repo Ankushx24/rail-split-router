@@ -34,6 +34,22 @@ from app.models import (
 )
 
 
+DEFAULT_CORS_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173"
+
+
+def parse_cors_origins(raw: str | None = None) -> list[str]:
+    """Parse comma-separated CORS_ORIGINS env var without allowing wildcard '*'."""
+    source = raw if raw is not None else os.getenv("CORS_ORIGINS", DEFAULT_CORS_ORIGINS)
+    origins = [
+        item.strip().rstrip("/")
+        for item in source.split(",")
+        if item.strip() and item.strip() != "*"
+    ]
+    if origins:
+        return origins
+    return [item.strip() for item in DEFAULT_CORS_ORIGINS.split(",")]
+
+
 def create_adapter(adapter_name: str | None = None) -> DataSource:
     resolved = (
         adapter_name if adapter_name is not None else os.getenv("DATA_ADAPTER", "simulator")
@@ -73,12 +89,7 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-        "http://localhost:8080",
-        "http://127.0.0.1:8080",
-    ],
+    allow_origins=parse_cors_origins(),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
