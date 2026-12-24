@@ -10,11 +10,11 @@ A full-stack corridor routing engine and interactive dashboard for exploring **s
 - **Analytical + Monte Carlo Delay Risk:** Pure-stdlib two-point log-normal survival model (`delay_risk.py`) paired with deterministic Monte Carlo simulation (`monte_carlo.py`), percentiles (`p50`/`p75`/`p90`/`p95`/`max`), 15-minute delay histogram, and layover sensitivity curve.
 - **Constraint Filters & Transparent Scoring:** `avoid_night_switch` (`[23:00, 05:00)`), `senior_friendly`, `confirmed_only`, `sort_by` (`recommended`, `fastest`, `cheapest`, `safest`), and full `0–100` score breakdowns.
 - **Interactive Dashboard:** React 18 + Vite + Tailwind CSS + Recharts frontend with searchable station pickers, 4 demo corridor presets, filter controls, and a live Monte Carlo simulation modal.
-- **Hardened Backend (Day 4):**
+- **Hardened Backend & Release Polish (v1.0.0):**
   - Thread-safe bounded FIFO in-memory TTL cache (`backend/app/cache.py`, configurable via `CACHE_TTL_SEC` / `CACHE_MAX_SIZE`, disable-able with `CACHE_TTL_SEC=0`).
   - `X-Process-Time-Ms` response timing middleware and live `cache` stats in `GET /health`.
   - Pluggable `DataSource` layer supporting `DATA_ADAPTER=simulator` (default) and `DATA_ADAPTER=external_stub` (returns structured HTTP `501`).
-  - Multi-stage Dockerfiles, Nginx `/api/` reverse proxy, `docker-compose.yml`, and GitHub Actions CI.
+  - Polished FastAPI OpenAPI docs (`/docs`, `version="1.0.0"`), multi-stage Dockerfiles, Nginx `/api/` reverse proxy, `docker-compose.yml`, and GitHub Actions CI.
 
 ## Measured Benchmarks
 
@@ -44,7 +44,14 @@ Measured inside WSL Ubuntu via `backend/.venv/bin/python scripts/bench_routing.p
 | `GET /routes/search` | Ranked `DIRECT`, `SPLIT_QUOTA_SAME_TRAIN`, and `TRANSFER_1HOP` journeys (cached) |
 | `GET /routes/simulate` | Deterministic Monte Carlo simulation & sensitivity curve (cached) |
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the Mermaid system diagram, mathematical derivations, telescopic fare slabs, and scoring weights. For placement/demo preparation see [docs/INTERVIEW_PREP.md](docs/INTERVIEW_PREP.md), and for manual capture instructions see [docs/screenshots/README.md](docs/screenshots/README.md).
+## Documentation & Release Links
+
+- [Architecture (`docs/ARCHITECTURE.md`)](docs/ARCHITECTURE.md) — Mermaid system diagram, mathematical derivations, telescopic fare slabs, and scoring weights.
+- [Interview Prep (`docs/INTERVIEW_PREP.md`)](docs/INTERVIEW_PREP.md) — Placement/demo talking points and design trade-offs.
+- [Contributing (`CONTRIBUTING.md`)](CONTRIBUTING.md) — Local WSL setup, verification commands, and step-by-step `DataSource` adapter guide.
+- [Changelog (`CHANGELOG.md`)](CHANGELOG.md) — Release history mapped from actual Git commits through `1.0.0`.
+- [License (`LICENSE`)](LICENSE) — MIT License (`Copyright (c) 2026 Ankush Gupta`).
+- [Screenshots Guide (`docs/screenshots/README.md`)](docs/screenshots/README.md) — Manual capture notes for adding dashboard screenshots.
 
 ## Cloud Deployment (Render + Vercel)
 
@@ -56,6 +63,11 @@ This repo ships ready-to-use deployment configs for free-tier split hosting with
 - **Frontend (Vercel):** Import the repo with **Root Directory** set to `frontend/`. [`frontend/vercel.json`](frontend/vercel.json) provides the SPA rewrite to `/index.html` and security headers matching `frontend/nginx.conf` (`X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`).
   - Set **`VITE_API_BASE_URL`** in Vercel project settings to your deployed Render URL (e.g. `https://rail-split-router-api.onrender.com`).
 - **Cold-start UX:** Requests taking longer than `3s` display a subtle `"API is starting up (free-tier cold start can take a few seconds)..."` notice in the UI, with a `45s` timeout so waking containers do not immediately fail.
+- **Live deployment verification:** After deploying, run the zero-dependency stdlib verifier (`60s` request timeout for cold starts):
+
+```bash
+python3 backend/scripts/verify_live.py --api https://<your-api-url> --origin https://<your-frontend-url>
+```
 
 ## Quick Start — Docker Compose
 
@@ -112,6 +124,9 @@ Frontend defaults to `VITE_API_BASE_URL=http://127.0.0.1:8000` in development an
 ```text
 rail-split-router/
 ├── .github/workflows/ci.yml
+├── CHANGELOG.md
+├── CONTRIBUTING.md
+├── LICENSE
 ├── docker-compose.yml
 ├── docs/
 │   ├── ARCHITECTURE.md
@@ -127,7 +142,8 @@ rail-split-router/
 │   ├── scripts/
 │   │   ├── seed_corridor.py
 │   │   ├── smoke_check.py
-│   │   └── bench_routing.py
+│   │   ├── bench_routing.py
+│   │   └── verify_live.py
 │   ├── app/
 │   │   ├── cache.py
 │   │   ├── main.py
@@ -144,10 +160,13 @@ rail-split-router/
 └── frontend/
     ├── Dockerfile
     ├── .dockerignore
+    ├── index.html
     ├── nginx.conf
     ├── vercel.json
     ├── package.json
+    ├── package-lock.json
     ├── vite.config.js
+    ├── public/favicon.svg
     └── src/
         ├── api/client.js
         ├── App.jsx

@@ -75,16 +75,40 @@ adapter: DataSource = create_adapter()
 router_engine = RoutingEngine(adapter)
 response_cache: TTLCache = create_cache()
 
+OPENAPI_TAGS = [
+    {
+        "name": "System",
+        "description": "Service health, active DataSource adapter status, and TTL cache metrics.",
+    },
+    {
+        "name": "Corridor",
+        "description": "Corridor metadata, station directory, train catalog, and full timetables.",
+    },
+    {
+        "name": "Routing",
+        "description": (
+            "Direct lookup, split-quota & 1-hop time-expanded route search, "
+            "and deterministic Monte Carlo transfer-delay simulation."
+        ),
+    },
+]
+
 app = FastAPI(
     title="Train Split-Quota & Delay-Aware Routing Engine",
-    version="0.4.0",
+    version="1.0.0",
     description=(
-        "Day 4 API exposing a pluggable DataSource adapter layer (SimulatorAdapter + "
-        "ExternalApiAdapterStub), bounded in-memory TTL caching, latency observability, "
-        "analytical log-normal delay-risk scoring, deterministic Monte Carlo delay simulation, "
-        "same-train split-quota stitching, and 1-hop time-expanded routing over a simulated "
-        "Delhi–Patna–Howrah mainline & Bhagalpur loop corridor dataset."
+        "Full-stack routing API comparing **direct trains**, **same-train split-quota stitching** "
+        "(`GNWL`/`PQWL`), and **1-hop time-expanded transfers** with analytical log-normal "
+        "delay-risk scoring and deterministic Monte Carlo simulation.\n\n"
+        "- **Simulated dataset:** Runs by default on a deterministically simulated Delhi–Patna–Howrah "
+        "mainline & Bhagalpur/Sahibganj loop corridor (`DATA_ADAPTER=simulator`). No IRCTC scraping or "
+        "live ticket data is used.\n"
+        "- **Pluggable adapter architecture:** Routing and simulation engines depend only on the "
+        "`DataSource` interface (`app.adapters.base`). Set `DATA_ADAPTER=external_stub` to inspect "
+        "the structured HTTP `501` live-provider contract."
     ),
+    openapi_tags=OPENAPI_TAGS,
+    license_info={"name": "MIT"},
 )
 
 app.add_middleware(
@@ -119,7 +143,12 @@ async def handle_adapter_not_implemented(
     )
 
 
-@app.get("/health", response_model=CorridorSummary, tags=["System"])
+@app.get(
+    "/health",
+    response_model=CorridorSummary,
+    tags=["System"],
+    summary="Health status & live TTL cache stats",
+)
 def health_check() -> CorridorSummary:
     return CorridorSummary(
         status="ok",
@@ -168,7 +197,12 @@ DEMO_CORRIDORS: list[DemoCorridor] = [
 ]
 
 
-@app.get("/corridor/overview", response_model=CorridorOverviewResponse, tags=["Corridor"])
+@app.get(
+    "/corridor/overview",
+    response_model=CorridorOverviewResponse,
+    tags=["Corridor"],
+    summary="Corridor summary & demo presets",
+)
 def corridor_overview() -> CorridorOverviewResponse:
     stations = adapter.get_stations()
     trains = adapter.get_trains()
@@ -208,7 +242,12 @@ def corridor_overview() -> CorridorOverviewResponse:
     )
 
 
-@app.get("/stations", response_model=list[Station], tags=["Corridor"])
+@app.get(
+    "/stations",
+    response_model=list[Station],
+    tags=["Corridor"],
+    summary="List or search corridor stations",
+)
 def list_stations(
     q: str | None = Query(default=None, description="Filter by station code or name"),
 ) -> list[Station]:
@@ -223,7 +262,12 @@ def list_stations(
     ]
 
 
-@app.get("/trains", response_model=list[TrainSummary], tags=["Corridor"])
+@app.get(
+    "/trains",
+    response_model=list[TrainSummary],
+    tags=["Corridor"],
+    summary="List trains with optional type filter",
+)
 def list_trains(
     train_type: str | None = Query(default=None, description="Filter by train type"),
 ) -> list[TrainSummary]:
@@ -249,7 +293,12 @@ def list_trains(
     ]
 
 
-@app.get("/trains/{train_no}", response_model=Train, tags=["Corridor"])
+@app.get(
+    "/trains/{train_no}",
+    response_model=Train,
+    tags=["Corridor"],
+    summary="Fetch full timetable & delay profile for a train",
+)
 def get_train(train_no: str) -> Train:
     train = adapter.get_train(train_no)
     if train is None:
@@ -295,7 +344,12 @@ def _validate_route_basics(
     return src, dst, parsed_date, cls_upper  # type: ignore[return-value]
 
 
-@app.get("/routes/direct", response_model=DirectRouteResponse, tags=["Routing"])
+@app.get(
+    "/routes/direct",
+    response_model=DirectRouteResponse,
+    tags=["Routing"],
+    summary="Find direct trains between two stations",
+)
 def search_direct_routes(
     source: str = Query(..., description="Origin station code (e.g., NDLS)"),
     dest: str = Query(..., description="Destination station code (e.g., PNBE)"),
@@ -318,7 +372,12 @@ def search_direct_routes(
     )
 
 
-@app.get("/routes/search", response_model=RouteSearchResponse, tags=["Routing"])
+@app.get(
+    "/routes/search",
+    response_model=RouteSearchResponse,
+    tags=["Routing"],
+    summary="Search direct, split-quota & 1-hop routes (cached)",
+)
 def search_routes(
     source: str = Query(..., description="Origin station code (e.g., NDLS)"),
     dest: str = Query(..., description="Destination station code (e.g., BGP)"),
@@ -407,7 +466,12 @@ def search_routes(
     return result
 
 
-@app.get("/routes/simulate", response_model=MonteCarloSimulationResponse, tags=["Routing"])
+@app.get(
+    "/routes/simulate",
+    response_model=MonteCarloSimulationResponse,
+    tags=["Routing"],
+    summary="Run Monte Carlo transfer-delay simulation (cached)",
+)
 def simulate_route_delay(
     train_no: str = Query(..., description="Inbound train number (e.g., 12310)"),
     season: str = Query(default="fog", description="Delay profile season: normal or fog"),
