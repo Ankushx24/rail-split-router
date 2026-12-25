@@ -9,12 +9,12 @@ A full-stack corridor routing engine and interactive dashboard for exploring **s
 - **3 Routing Strategies:** `DIRECT`, `SPLIT_QUOTA_SAME_TRAIN` (up to 2 strictly improving pivot splits per train with telescopic fare delta), and `TRANSFER_1HOP` (midnight-rollover-safe time-expanded search).
 - **Analytical + Monte Carlo Delay Risk:** Pure-stdlib two-point log-normal survival model (`delay_risk.py`) paired with deterministic Monte Carlo simulation (`monte_carlo.py`), percentiles (`p50`/`p75`/`p90`/`p95`/`max`), 15-minute delay histogram, and layover sensitivity curve.
 - **Constraint Filters & Transparent Scoring:** `avoid_night_switch` (`[23:00, 05:00)`), `senior_friendly`, `confirmed_only`, `sort_by` (`recommended`, `fastest`, `cheapest`, `safest`), and full `0–100` score breakdowns.
-- **Interactive Dashboard:** React 18 + Vite + Tailwind CSS + Recharts frontend with searchable station pickers, 4 demo corridor presets, filter controls, and a live Monte Carlo simulation modal.
-- **Hardened Backend & Release Polish (v1.0.0):**
+- **Interactive Dashboard:** React 18 + Vite + Tailwind CSS + Recharts frontend with searchable station pickers, 4 demo corridor presets, filter controls, a **Side-by-Side Route Compare Drawer** (pin any 2 routes), **Shareable Search Deep-Links** (**Copy Share Link**), and a live Monte Carlo simulation modal.
+- **Hardened Backend & Observability (v1.1.0):**
   - Thread-safe bounded FIFO in-memory TTL cache (`backend/app/cache.py`, configurable via `CACHE_TTL_SEC` / `CACHE_MAX_SIZE`, disable-able with `CACHE_TTL_SEC=0`).
-  - `X-Process-Time-Ms` response timing middleware and live `cache` stats in `GET /health`.
+  - `X-Process-Time-Ms` response timing middleware, live `cache` stats in `GET /health`, and a pure-stdlib Prometheus `GET /metrics` endpoint (`backend/app/metrics.py`) with bounded low-cardinality labels (`route_group`, `status_class`).
   - Pluggable `DataSource` layer supporting `DATA_ADAPTER=simulator` (default) and `DATA_ADAPTER=external_stub` (returns structured HTTP `501`).
-  - Polished FastAPI OpenAPI docs (`/docs`, `version="1.0.0"`), multi-stage Dockerfiles, Nginx `/api/` reverse proxy, `docker-compose.yml`, and GitHub Actions CI.
+  - Polished FastAPI OpenAPI docs (`/docs`, `version="1.1.0"`), multi-stage Dockerfiles, Nginx `/api/` reverse proxy, `docker-compose.yml`, and GitHub Actions CI.
 
 ## Measured Benchmarks
 
@@ -36,6 +36,7 @@ Measured inside WSL Ubuntu via `backend/.venv/bin/python scripts/bench_routing.p
 | Endpoint | Description |
 | --- | --- |
 | `GET /health` | Health status, active adapter, station/train counts, disclaimer, and live `cache` stats |
+| `GET /metrics` | Pure-stdlib Prometheus metrics exposition (`text/plain; version=0.0.4`) with bounded labels |
 | `GET /corridor/overview` | Corridor metadata, branch/train-type counts, overnight count, and 4 demo corridors |
 | `GET /stations` | Station list with optional `?q=` code/name search |
 | `GET /trains` | Train summaries with optional `?train_type=` filter |
@@ -48,8 +49,9 @@ Measured inside WSL Ubuntu via `backend/.venv/bin/python scripts/bench_routing.p
 
 - [Architecture (`docs/ARCHITECTURE.md`)](docs/ARCHITECTURE.md) — Mermaid system diagram, mathematical derivations, telescopic fare slabs, and scoring weights.
 - [Interview Prep (`docs/INTERVIEW_PREP.md`)](docs/INTERVIEW_PREP.md) — Placement/demo talking points and design trade-offs.
+- [Product Launch Kit (`docs/PRODUCT_LAUNCH.md`)](docs/PRODUCT_LAUNCH.md) — `v1.1.0` release notes, benchmark-grounded post draft, Prometheus scrape config, and optional Docker Hub snippet.
 - [Contributing (`CONTRIBUTING.md`)](CONTRIBUTING.md) — Local WSL setup, verification commands, and step-by-step `DataSource` adapter guide.
-- [Changelog (`CHANGELOG.md`)](CHANGELOG.md) — Release history mapped from actual Git commits through `1.0.0`.
+- [Changelog (`CHANGELOG.md`)](CHANGELOG.md) — Release history mapped from actual Git commits through `1.1.0`.
 - [License (`LICENSE`)](LICENSE) — MIT License (`Copyright (c) 2026 Ankush Gupta`).
 - [Screenshots Guide (`docs/screenshots/README.md`)](docs/screenshots/README.md) — Manual capture notes for adding dashboard screenshots.
 
@@ -131,6 +133,7 @@ rail-split-router/
 ├── docs/
 │   ├── ARCHITECTURE.md
 │   ├── INTERVIEW_PREP.md
+│   ├── PRODUCT_LAUNCH.md
 │   └── screenshots/README.md
 ├── render.yaml
 ├── backend/
@@ -147,6 +150,7 @@ rail-split-router/
 │   ├── app/
 │   │   ├── cache.py
 │   │   ├── main.py
+│   │   ├── metrics.py
 │   │   ├── models.py
 │   │   ├── utils.py
 │   │   ├── adapters/{base.py,simulator.py,external_api_stub.py}
@@ -156,7 +160,8 @@ rail-split-router/
 │       ├── test_day2_routing.py
 │       ├── test_day3_monte_carlo.py
 │       ├── test_day4_api_hardening.py
-│       └── test_day5_deployment.py
+│       ├── test_day5_deployment.py
+│       └── test_day7_metrics.py
 └── frontend/
     ├── Dockerfile
     ├── .dockerignore
@@ -167,10 +172,13 @@ rail-split-router/
     ├── package-lock.json
     ├── vite.config.js
     ├── public/favicon.svg
+    ├── tests/
+    │   └── searchUrl.test.mjs
     └── src/
         ├── api/client.js
+        ├── utils/searchUrl.js
         ├── App.jsx
-        └── components/{StationSelect.jsx,JourneyCard.jsx,DelaySimulationModal.jsx}
+        └── components/{StationSelect.jsx,JourneyCard.jsx,CompareDrawer.jsx,DelaySimulationModal.jsx}
 ```
 
 ## Suggested GitHub About & Topics

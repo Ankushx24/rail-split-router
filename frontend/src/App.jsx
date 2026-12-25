@@ -3,10 +3,12 @@ import {
   AlertCircle,
   ArrowLeftRight,
   Calendar,
+  Check,
   CheckCircle2,
   CloudFog,
   Filter,
   Info,
+  Link2,
   Moon,
   RefreshCw,
   Search,
@@ -25,9 +27,15 @@ import {
   searchRoutes,
   subscribeSlowRequests,
 } from "./api/client";
+import CompareDrawer from "./components/CompareDrawer";
 import DelaySimulationModal from "./components/DelaySimulationModal";
 import JourneyCard from "./components/JourneyCard";
 import StationSelect from "./components/StationSelect";
+import {
+  DEFAULT_SEARCH_PARAMS,
+  buildSearchQuery,
+  parseSearchFromQuery,
+} from "./utils/searchUrl";
 
 const TRAVEL_CLASSES = ["SL", "3A", "2A", "CC"];
 const SORT_OPTIONS = [
@@ -37,19 +45,35 @@ const SORT_OPTIONS = [
   { value: "safest", label: "Safest" },
 ];
 
-const DEFAULT_FILTERS = {
-  source: "NDLS",
-  dest: "BGP",
-  date: "2026-12-25",
-  travelClass: "3A",
-  season: "fog",
-  sortBy: "recommended",
-  avoidNightSwitch: false,
-  seniorFriendly: false,
-  confirmedOnly: false,
-  minLayoverMin: 30,
-  maxLayoverMin: 360,
-};
+const DEFAULT_FILTERS = DEFAULT_SEARCH_PARAMS;
+
+async function copyTextWithFallback(text) {
+  if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fall through to legacy textarea copy when clipboard API is blocked.
+    }
+  }
+  if (typeof document === "undefined") return false;
+  try {
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
+    textarea.setAttribute("readonly", "");
+    textarea.style.position = "fixed";
+    textarea.style.top = "-9999px";
+    textarea.style.opacity = "0";
+    document.body.appendChild(textarea);
+    textarea.focus();
+    textarea.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(textarea);
+    return ok;
+  } catch {
+    return false;
+  }
+}
 
 function JourneySkeleton() {
   return (
@@ -79,59 +103,90 @@ export default function App() {
   const [stations, setStations] = useState([]);
   const [offlineMessage, setOfflineMessage] = useState(null);
 
-  const [form, setForm] = useState(DEFAULT_FILTERS);
+  const [form, setForm] = useState(() =>
+    typeof window !== "undefined"
+      ? parseSearchFromQuery(window.location.search, DEFAULT_FILTERS)
+      : DEFAULT_FILTERS
+  );
   const [searchResult, setSearchResult] = useState(null);
   const [searching, setSearching] = useState(false);
   const [searchError, setSearchError] = useState(null);
   const [simContext, setSimContext] = useState(null);
   const [hasSearchedOnce, setHasSearchedOnce] = useState(false);
   const [isColdStartSlow, setIsColdStartSlow] = useState(false);
+  const [shareState, setShareState] = useState("idle"); // idle | copied | error
+  const [pinnedIds, setPinnedIds] = useState([]);
+  const [compareOpen, setCompareOpen] = useState(false);
 
   const searchAbortRef = useRef(null);
+  const initialFormRef = useRef(form);
+  const shareTimerRef = useRef(null);
 
   useEffect(() => {
     return subscribeSlowRequests(setIsColdStartSlow);
   }, []);
 
-  const runSearch = useCallback(async (params) => {
-    if (!params.source || !params.dest || params.source === params.dest) {
-      setSearchError("Source and destination stations must be different.");
-      return;
-    }
-    if (params.minLayoverMin > params.maxLayoverMin) {
-      setSearchError("Minimum layover cannot exceed maximum layover.");
-      return;
-    }
+  useEffect(() => {
+    return () => {
+      if (shareTimerRef.current) clearTimeout(shareTimerRef.current);
+    };
+  }, []);
 
-    if (searchAbortRef.current) {
-      searchAbortRef.current.abort();
-    }
-    const controller = new AbortController();
-    searchAbortRef.current = controller;
-
-    setSearching(true);
-    setSearchError(null);
-    try {
-      const res = await searchRoutes(params, controller.signal);
-      setSearchResult(res);
-      setHealthStatus("online");
-      setOfflineMessage(null);
-      setHasSearchedOnce(true);
-    } catch (err) {
-      if (err && err.name === "AbortError") return;
-      if (err && err.isOffline) {
-        setHealthStatus("offline");
-        setOfflineMessage(err.message);
-      } else {
-        setSearchError(err?.message || "Failed to fetch routes.");
-      }
-      setHasSearchedOnce(true);
-    } finally {
-      if (!controller.signal.aborted) {
-        setSearching(false);
-      }
+  const syncUrlWithParams = useCallback((params) => {
+    if (typeof window === "undefined" || !window.history?.replaceState) return;
+    const query = buildSearchQuery(params, DEFAULT_FILTERS);
+    const nextUrl = `${window.location.pathname}${query}${window.location.hash}`;
+    const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (nextUrl !== currentUrl) {
+      window.history.replaceState(null, "", nextUrl);
     }
   }, []);
+
+  const runSearch = useCallback(
+    async (params) => {
+      if (!params.source || !params.dest || params.source === params.dest) {
+        setSearchError("Source and destination stations must be different.");
+        return;
+      }
+      if (params.minLayoverMin > params.maxLayoverMin) {
+        setSearchError("Minimum layover cannot exceed maximum layover.");
+        return;
+      }
+
+      if (searchAbortRef.current) {
+        searchAbortRef.current.abort();
+      }
+      const controller = new AbortController();
+      searchAbortRef.current = controller;
+
+      setSearching(true);
+      setSearchError(null);
+      try {
+        const res = await searchRoutes(params, controller.signal);
+        setSearchResult(res);
+        setPinnedIds([]);
+        setCompareOpen(false);
+        setHealthStatus("online");
+        setOfflineMessage(null);
+        setHasSearchedOnce(true);
+        syncUrlWithParams(params);
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+        if (err && err.isOffline) {
+          setHealthStatus("offline");
+          setOfflineMessage(err.message);
+        } else {
+          setSearchError(err?.message || "Failed to fetch routes.");
+        }
+        setHasSearchedOnce(true);
+      } finally {
+        if (!controller.signal.aborted) {
+          setSearching(false);
+        }
+      }
+    },
+    [syncUrlWithParams]
+  );
 
   const bootstrap = useCallback(async () => {
     setHealthStatus("checking");
@@ -146,7 +201,7 @@ export default function App() {
       setOverview(overviewData);
       setStations(stationList);
       setHealthStatus("online");
-      runSearch(DEFAULT_FILTERS);
+      runSearch(initialFormRef.current);
     } catch (err) {
       setHealthStatus("offline");
       setOfflineMessage(
@@ -209,6 +264,40 @@ export default function App() {
     setForm(next);
     runSearch(next);
   }
+
+  async function handleCopyShareLink() {
+    if (typeof window === "undefined") return;
+    const query = buildSearchQuery(form, DEFAULT_FILTERS);
+    const shareUrl = `${window.location.origin}${window.location.pathname}${query}`;
+    syncUrlWithParams(form);
+    const copied = await copyTextWithFallback(shareUrl);
+    setShareState(copied ? "copied" : "error");
+    if (shareTimerRef.current) clearTimeout(shareTimerRef.current);
+    shareTimerRef.current = setTimeout(() => setShareState("idle"), 2200);
+  }
+
+  function handleToggleCompare(journeyId) {
+    setPinnedIds((prev) => {
+      if (prev.includes(journeyId)) {
+        const next = prev.filter((id) => id !== journeyId);
+        if (next.length < 2) setCompareOpen(false);
+        return next;
+      }
+      if (prev.length >= 2) return prev;
+      return [...prev, journeyId];
+    });
+  }
+
+  function handleClearCompare() {
+    setPinnedIds([]);
+    setCompareOpen(false);
+  }
+
+  const pinnedJourneys = useMemo(() => {
+    if (!searchResult?.results || pinnedIds.length === 0) return [];
+    const byId = new Map(searchResult.results.map((j) => [j.journey_id, j]));
+    return pinnedIds.map((id) => byId.get(id)).filter(Boolean);
+  }, [searchResult, pinnedIds]);
 
   const filteredOutSummary = useMemo(() => {
     if (!searchResult?.filtered_out_counts) return [];
@@ -645,19 +734,51 @@ export default function App() {
               </div>
             </div>
 
-            {filteredOutSummary.length > 0 && (
-              <div className="flex flex-wrap items-center gap-1.5">
-                {filteredOutSummary.map((txt) => (
-                  <span
-                    key={txt}
-                    className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600"
-                  >
-                    <Info className="h-3 w-3 text-slate-400" />
-                    {txt}
-                  </span>
-                ))}
-              </div>
-            )}
+            <div className="flex flex-wrap items-center gap-2">
+              {filteredOutSummary.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {filteredOutSummary.map((txt) => (
+                    <span
+                      key={txt}
+                      className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600"
+                    >
+                      <Info className="h-3 w-3 text-slate-400" />
+                      {txt}
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              <button
+                type="button"
+                onClick={handleCopyShareLink}
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
+                  shareState === "copied"
+                    ? "border-emerald-300 bg-emerald-50 text-emerald-800"
+                    : shareState === "error"
+                    ? "border-rose-300 bg-rose-50 text-rose-700"
+                    : "border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-slate-100"
+                }`}
+                aria-live="polite"
+              >
+                {shareState === "copied" ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-emerald-600" />
+                    Link copied
+                  </>
+                ) : shareState === "error" ? (
+                  <>
+                    <AlertCircle className="h-3.5 w-3.5 text-rose-600" />
+                    Copy failed
+                  </>
+                ) : (
+                  <>
+                    <Link2 className="h-3.5 w-3.5" />
+                    Copy Share Link
+                  </>
+                )}
+              </button>
+            </div>
           </section>
         )}
 
@@ -690,6 +811,9 @@ export default function App() {
                 key={journey.journey_id}
                 journey={journey}
                 isTopPick={idx === 0}
+                isCompared={pinnedIds.includes(journey.journey_id)}
+                compareDisabled={pinnedIds.length >= 2}
+                onToggleCompare={handleToggleCompare}
                 onSimulate={(ctx) => setSimContext(ctx)}
               />
             ))
@@ -722,10 +846,14 @@ export default function App() {
       </main>
 
       {/* Honest simulated-data footer */}
-      <footer className="mt-10 border-t border-slate-200 bg-white">
+      <footer
+        className={`mt-10 border-t border-slate-200 bg-white ${
+          pinnedJourneys.length > 0 ? "pb-16" : ""
+        }`}
+      >
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div>
-            <span className="font-semibold text-slate-700">Rail Split Router (Day 3)</span> —{" "}
+            <span className="font-semibold text-slate-700">Rail Split Router (v1.1.0)</span> —{" "}
             {overview?.disclaimer ||
               "Static corridor dataset with simulated availability and delay parameters for routing algorithm development and testing."}
           </div>
@@ -735,6 +863,16 @@ export default function App() {
           </div>
         </div>
       </footer>
+
+      {/* Side-by-Side Compare Bar & Modal */}
+      <CompareDrawer
+        journeys={pinnedJourneys}
+        isOpen={compareOpen}
+        onOpen={() => setCompareOpen(true)}
+        onClose={() => setCompareOpen(false)}
+        onRemove={handleToggleCompare}
+        onClear={handleClearCompare}
+      />
 
       {/* Monte Carlo Simulation Modal */}
       {simContext && (

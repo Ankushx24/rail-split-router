@@ -8,7 +8,7 @@ from datetime import date
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, PlainTextResponse
 
 from app.adapters.base import DataSource
 from app.adapters.external_api_stub import ExternalApiAdapterStub
@@ -16,6 +16,7 @@ from app.adapters.simulator import SimulatorAdapter
 from app.cache import TTLCache, make_cache_key
 from app.engine.monte_carlo import simulate_transfer_delay
 from app.engine.router import RoutingEngine
+from app.metrics import MetricsRegistry
 from app.models import (
     VALID_SEASONS,
     VALID_SORT_BY,
@@ -74,11 +75,15 @@ def create_cache() -> TTLCache:
 adapter: DataSource = create_adapter()
 router_engine = RoutingEngine(adapter)
 response_cache: TTLCache = create_cache()
+metrics_registry: MetricsRegistry = MetricsRegistry()
 
 OPENAPI_TAGS = [
     {
         "name": "System",
-        "description": "Service health, active DataSource adapter status, and TTL cache metrics.",
+        "description": (
+            "Service health, active DataSource adapter status, live TTL cache stats, "
+            "and Prometheus `/metrics` exposition."
+        ),
     },
     {
         "name": "Corridor",
@@ -95,7 +100,7 @@ OPENAPI_TAGS = [
 
 app = FastAPI(
     title="Train Split-Quota & Delay-Aware Routing Engine",
-    version="1.0.0",
+    version="1.1.0",
     description=(
         "Full-stack routing API comparing **direct trains**, **same-train split-quota stitching** "
         "(`GNWL`/`PQWL`), and **1-hop time-expanded transfers** with analytical log-normal "
@@ -123,9 +128,15 @@ app.add_middleware(
 @app.middleware("http")
 async def attach_process_time_header(request: Request, call_next):
     start = time.perf_counter()
-    response = await call_next(request)
-    elapsed_ms = round((time.perf_counter() - start) * 1000.0, 2)
+    try:
+        response = await call_next(request)
+    except Exception:
+        elapsed_ms = (time.perf_counter() - start) * 1000.0
+        metrics_registry.record_request(request.url.path, 500, elapsed_ms)
+        raise
+    elapsed_ms = (time.perf_counter() - start) * 1000.0
     response.headers["X-Process-Time-Ms"] = f"{elapsed_ms:.2f}"
+    metrics_registry.record_request(request.url.path, response.status_code, elapsed_ms)
     return response
 
 
@@ -158,6 +169,20 @@ def health_check() -> CorridorSummary:
         train_count=len(adapter.get_trains()),
         disclaimer=adapter.disclaimer,
         cache=CacheStats(**response_cache.stats()),
+    )
+
+
+@app.get(
+    "/metrics",
+    response_class=PlainTextResponse,
+    tags=["System"],
+    summary="Prometheus metrics exposition (pure stdlib)",
+)
+def prometheus_metrics() -> PlainTextResponse:
+    body = metrics_registry.render_prometheus(response_cache.stats())
+    return PlainTextResponse(
+        content=body,
+        media_type="text/plain; version=0.0.4; charset=utf-8",
     )
 
 

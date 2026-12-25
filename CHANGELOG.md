@@ -4,6 +4,20 @@ All notable changes to the **Train Split-Quota & Delay-Aware Routing Engine** ar
 
 Entries prior to `1.0.0` summarize milestones from the project's actual `git log` history (commit hashes noted inline; no prior Git tags were created).
 
+## [1.1.0] — 2026-12-25
+
+### Added
+- Pure-stdlib thread-safe Prometheus metrics registry (`backend/app/metrics.py`) and `GET /metrics` endpoint returning `text/plain; version=0.0.4; charset=utf-8` with bounded low-cardinality labels (`route_group`, `status_class`), cumulative duration counters, and live TTL cache hits/misses/entries.
+- Shareable search URL helper (`frontend/src/utils/searchUrl.js`) with `parseSearchFromQuery` / `buildSearchQuery`, URL hydration on load, `history.replaceState` sync after searches, and a compact **Copy Share Link** button with inline `"Link copied"` feedback and clipboard fallback.
+- Side-by-side route compare drawer/bar (`frontend/src/components/CompareDrawer.jsx`) allowing up to 2 journeys to be pinned from `JourneyCard`, comparing fare diff (`₹`), duration diff (`min`), miss risk `%`, leg availability, and score breakdown mini-bars with `Escape` key dismissal.
+- Automated tests: `backend/tests/test_day7_metrics.py` and `frontend/tests/searchUrl.test.mjs` (Node built-in `node:test`).
+- Launch kit documentation (`docs/PRODUCT_LAUNCH.md`) with `v1.1.0` release notes, benchmark-grounded social post draft, Prometheus scrape config snippet, and optional Docker Hub publish commands.
+
+### Changed
+- Wired request recording into the FastAPI timing middleware and bumped FastAPI `version="1.1.0"` in `backend/app/main.py`.
+- Bumped `frontend/package.json` and `frontend/package-lock.json` to `1.1.0` (via `npm version 1.1.0 --no-git-tag-version`).
+- Updated footer label in `frontend/src/App.jsx` to `v1.1.0` and updated `README.md` with `/metrics`, Compare Drawer, Share Link, and `docs/PRODUCT_LAUNCH.md`.
+
 ## [1.0.0] — 2026-12-24
 
 ### Added

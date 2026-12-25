@@ -9,6 +9,7 @@ import {
   GitBranch,
   IndianRupee,
   Moon,
+  Scale,
   ShieldCheck,
   Sparkles,
   TrainFront,
@@ -105,7 +106,14 @@ function ScoreBar({ label, value, max, colorClass, isPenalty = false }) {
   );
 }
 
-export default function JourneyCard({ journey, onSimulate, isTopPick = false }) {
+export default function JourneyCard({
+  journey,
+  onSimulate,
+  isTopPick = false,
+  isCompared = false,
+  compareDisabled = false,
+  onToggleCompare,
+}) {
   const [expanded, setExpanded] = useState(false);
   const meta = strategyMeta(journey.strategy);
   const StrategyIcon = meta.icon;
@@ -402,18 +410,44 @@ export default function JourneyCard({ journey, onSimulate, isTopPick = false }) 
             Score Breakdown
           </button>
 
-          <button
-            type="button"
-            onClick={handleOpenSimulation}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-              isTransfer
-                ? "bg-violet-600 text-white shadow-xs hover:bg-violet-700"
-                : "border border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
-            }`}
-          >
-            <Activity className="h-3.5 w-3.5" />
-            {isTransfer ? "Simulate Delay Risk" : "Explore Delay Profile"}
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            {onToggleCompare && (
+              <button
+                type="button"
+                aria-pressed={isCompared}
+                disabled={compareDisabled && !isCompared}
+                onClick={() => onToggleCompare(journey.journey_id)}
+                title={
+                  compareDisabled && !isCompared
+                    ? "Remove one pinned route to compare this option"
+                    : isCompared
+                    ? "Remove from side-by-side comparison"
+                    : "Pin for side-by-side comparison (max 2)"
+                }
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
+                  isCompared
+                    ? "border-emerald-600 bg-emerald-50 text-emerald-800"
+                    : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-45"
+                }`}
+              >
+                <Scale className="h-3.5 w-3.5" />
+                {isCompared ? "Comparing" : "Compare"}
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={handleOpenSimulation}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                isTransfer
+                  ? "bg-violet-600 text-white shadow-xs hover:bg-violet-700"
+                  : "border border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
+              }`}
+            >
+              <Activity className="h-3.5 w-3.5" />
+              {isTransfer ? "Simulate Delay Risk" : "Explore Delay Profile"}
+            </button>
+          </div>
         </div>
 
         {/* Expandable score breakdown */}
