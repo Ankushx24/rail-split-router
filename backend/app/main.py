@@ -100,7 +100,7 @@ OPENAPI_TAGS = [
 
 app = FastAPI(
     title="Train Split-Quota & Delay-Aware Routing Engine",
-    version="1.1.0",
+    version="1.2.0",
     description=(
         "Full-stack routing API comparing **direct trains**, **same-train split-quota stitching** "
         "(`GNWL`/`PQWL`), and **1-hop time-expanded transfers** with analytical log-normal "

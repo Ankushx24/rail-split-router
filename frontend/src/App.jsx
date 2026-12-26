@@ -853,7 +853,7 @@ export default function App() {
       >
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div>
-            <span className="font-semibold text-slate-700">Rail Split Router (v1.1.0)</span> —{" "}
+            <span className="font-semibold text-slate-700">Rail Split Router (v1.2.0)</span> —{" "}
             {overview?.disclaimer ||
               "Static corridor dataset with simulated availability and delay parameters for routing algorithm development and testing."}
           </div>

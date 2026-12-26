@@ -4,6 +4,18 @@ All notable changes to the **Train Split-Quota & Delay-Aware Routing Engine** ar
 
 Entries prior to `1.0.0` summarize milestones from the project's actual `git log` history (commit hashes noted inline; no prior Git tags were created).
 
+## [1.2.0] — 2026-12-26
+
+### Added
+- Pure-stdlib corridor seed integrity validator (`backend/scripts/validate_seed.py`) validating unique station codes, stop references, monotonic schedules/day offsets, positive telescopic fares, non-degenerate delay parameters (`median_min > 0`, `p90_min >= median_min`), valid pivot station codes, and reachability across all 4 demo corridors (`NDLS->BGP`, `NDLS->HWH`, `NDLS->PNBE`, `PNBE->HWH`). Wired into `.github/workflows/ci.yml`.
+- Routing invariant and property test suite (`backend/tests/test_day8_invariants.py`) sweeping across all 4 demo corridors, 4 travel classes (`SL`, `3A`, `2A`, `CC`), and both seasons (`normal`, `fog`) for score bounds, zero split-quota miss probability, `confirmed_only`, `senior_friendly` thresholds, `avoid_night_switch` (`23:00–05:00`), and deterministic ordering/scores.
+- Pure-stdlib concurrent load and thread-safety benchmark (`backend/scripts/bench_load.py`) running 96 mixed `/routes/search` and `/routes/simulate` requests (48 cold/unique + 48 warm/repeated) across 8 worker threads, verifying zero non-200 responses and exact `/metrics` counter/cache deltas.
+- Optional Prometheus + Grafana monitoring overlay pack under `deploy/`: `deploy/monitoring/prometheus.yml`, Grafana datasource & dashboard provisioning, importable dashboard `deploy/monitoring/grafana/dashboards/rail-split-router.json` matching exact `backend/app/metrics.py` metric names, and `deploy/docker-compose.monitoring.yml` with env-configurable ports and Grafana password placeholder.
+
+### Changed
+- Bumped FastAPI `version="1.2.0"` in `backend/app/main.py`, bumped `frontend/package.json` and `frontend/package-lock.json` to `1.2.0` (via `npm version 1.2.0 --no-git-tag-version`), and updated the footer label in `frontend/src/App.jsx` to `v1.2.0`.
+- Updated `README.md` with the measured concurrent load-benchmark table from `bench_load.py` and an **Optional Monitoring Stack (Prometheus + Grafana)** section.
+
 ## [1.1.0] — 2026-12-25
 
 ### Added

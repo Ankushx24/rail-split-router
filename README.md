@@ -10,11 +10,12 @@ A full-stack corridor routing engine and interactive dashboard for exploring **s
 - **Analytical + Monte Carlo Delay Risk:** Pure-stdlib two-point log-normal survival model (`delay_risk.py`) paired with deterministic Monte Carlo simulation (`monte_carlo.py`), percentiles (`p50`/`p75`/`p90`/`p95`/`max`), 15-minute delay histogram, and layover sensitivity curve.
 - **Constraint Filters & Transparent Scoring:** `avoid_night_switch` (`[23:00, 05:00)`), `senior_friendly`, `confirmed_only`, `sort_by` (`recommended`, `fastest`, `cheapest`, `safest`), and full `0–100` score breakdowns.
 - **Interactive Dashboard:** React 18 + Vite + Tailwind CSS + Recharts frontend with searchable station pickers, 4 demo corridor presets, filter controls, a **Side-by-Side Route Compare Drawer** (pin any 2 routes), **Shareable Search Deep-Links** (**Copy Share Link**), and a live Monte Carlo simulation modal.
-- **Hardened Backend & Observability (v1.1.0):**
+- **Hardened Backend & Observability (v1.2.0):**
   - Thread-safe bounded FIFO in-memory TTL cache (`backend/app/cache.py`, configurable via `CACHE_TTL_SEC` / `CACHE_MAX_SIZE`, disable-able with `CACHE_TTL_SEC=0`).
   - `X-Process-Time-Ms` response timing middleware, live `cache` stats in `GET /health`, and a pure-stdlib Prometheus `GET /metrics` endpoint (`backend/app/metrics.py`) with bounded low-cardinality labels (`route_group`, `status_class`).
   - Pluggable `DataSource` layer supporting `DATA_ADAPTER=simulator` (default) and `DATA_ADAPTER=external_stub` (returns structured HTTP `501`).
-  - Polished FastAPI OpenAPI docs (`/docs`, `version="1.1.0"`), multi-stage Dockerfiles, Nginx `/api/` reverse proxy, `docker-compose.yml`, and GitHub Actions CI.
+  - Seed integrity validator (`scripts/validate_seed.py`), routing invariant tests (`test_day8_invariants.py`), concurrent load benchmark (`scripts/bench_load.py`), and an optional Prometheus + Grafana Docker Compose overlay (`deploy/docker-compose.monitoring.yml`).
+  - Polished FastAPI OpenAPI docs (`/docs`, `version="1.2.0"`), multi-stage Dockerfiles, Nginx `/api/` reverse proxy, `docker-compose.yml`, and GitHub Actions CI.
 
 ## Measured Benchmarks
 
@@ -30,6 +31,20 @@ Measured inside WSL Ubuntu via `backend/.venv/bin/python scripts/bench_routing.p
 | Simulate `12310` (fog, 60m, 5000 trials) | 10.32 | 10.97 | 4.54 | 5.03 | 2.3x |
 
 *Note:* Warm numbers include FastAPI `TestClient` HTTP/JSON round-trip overhead (~4.5 ms baseline in-process); cache hits bypass routing graph expansion and Monte Carlo sampling completely.
+
+### Concurrent Load & Thread-Safety Benchmark
+
+Measured inside WSL Ubuntu via `backend/.venv/bin/python scripts/bench_load.py` (`Python 3.12.3 | Linux x86_64 | workers=8 | total_requests=96 (cold=48, warm=48) | cache_ttl_sec=60.0, cache_max_size=256`, per-thread FastAPI `TestClient` issuing mixed `/routes/search` and `/routes/simulate` requests):
+
+| Phase / Slice | Requests | Throughput (req/s) | p50 (ms) | p95 (ms) | Cache Hit Rate |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Cold / Unique | 48 | 53.5 | 148.67 | 196.69 | 0.0% |
+| Warm / Repeated | 48 | 80.0 | 98.70 | 114.28 | 100.0% |
+| Combined Total | 96 | 64.2 | 109.37 | 187.71 | 50.0% |
+| `/routes/search` (all) | 48 | - | 115.24 | 196.69 | - |
+| `/routes/simulate` (all) | 48 | - | 106.28 | 167.08 | - |
+
+*Verified:* `non_200=0`, `/metrics` request deltas matched (`search=48/48`, `simulate=48/48`), and cache deltas matched (`hits=48`, `misses=48`). Per-request latencies reflect in-process `TestClient` + Python GIL serialization across 8 concurrent threads rather than raw network latency.
 
 ## API Endpoints
 
@@ -51,7 +66,7 @@ Measured inside WSL Ubuntu via `backend/.venv/bin/python scripts/bench_routing.p
 - [Interview Prep (`docs/INTERVIEW_PREP.md`)](docs/INTERVIEW_PREP.md) — Placement/demo talking points and design trade-offs.
 - [Product Launch Kit (`docs/PRODUCT_LAUNCH.md`)](docs/PRODUCT_LAUNCH.md) — `v1.1.0` release notes, benchmark-grounded post draft, Prometheus scrape config, and optional Docker Hub snippet.
 - [Contributing (`CONTRIBUTING.md`)](CONTRIBUTING.md) — Local WSL setup, verification commands, and step-by-step `DataSource` adapter guide.
-- [Changelog (`CHANGELOG.md`)](CHANGELOG.md) — Release history mapped from actual Git commits through `1.1.0`.
+- [Changelog (`CHANGELOG.md`)](CHANGELOG.md) — Release history mapped from actual Git commits through `1.2.0`.
 - [License (`LICENSE`)](LICENSE) — MIT License (`Copyright (c) 2026 Ankush Gupta`).
 - [Screenshots Guide (`docs/screenshots/README.md`)](docs/screenshots/README.md) — Manual capture notes for adding dashboard screenshots.
 
@@ -87,6 +102,23 @@ To stop and clean up:
 docker compose down
 ```
 
+## Optional Monitoring Stack (Prometheus + Grafana)
+
+Layer the optional monitoring overlay on top of the main Compose file to scrape `backend:8000/metrics` (`scrape_interval: 15s`) and auto-provision a Grafana dashboard covering request rate by `route_group`, average latency (ms), cache hit rate, live cache entries, and `4xx`/`5xx` error ratios:
+
+```bash
+docker compose -f docker-compose.yml -f deploy/docker-compose.monitoring.yml up --build
+```
+
+- Prometheus UI: `http://localhost:9090` (override host port via `PROMETHEUS_PORT`)
+- Grafana UI: `http://localhost:3000` (override host port via `GRAFANA_PORT`)
+- Grafana credentials: set `GRAFANA_ADMIN_USER` / `GRAFANA_ADMIN_PASSWORD` (defaults to `admin` / `local-dev-change-me` — **local-dev placeholder only**, change in any shared environment).
+- Validate merged YAML syntax without starting containers:
+
+```bash
+docker compose -f docker-compose.yml -f deploy/docker-compose.monitoring.yml config >/dev/null
+```
+
 ## Local Development (WSL Ubuntu)
 
 Run inside native WSL Ubuntu at `~/Projects/rail-split-router`:
@@ -107,8 +139,10 @@ Run tests, smoke check & benchmarks:
 ```bash
 cd ~/Projects/rail-split-router/backend
 .venv/bin/pytest -v
+.venv/bin/python scripts/validate_seed.py
 .venv/bin/python scripts/smoke_check.py
 .venv/bin/python scripts/bench_routing.py
+.venv/bin/python scripts/bench_load.py
 ```
 
 ### Terminal 2 — React/Vite Frontend (`http://127.0.0.1:5173`)
@@ -130,6 +164,13 @@ rail-split-router/
 ├── CONTRIBUTING.md
 ├── LICENSE
 ├── docker-compose.yml
+├── deploy/
+│   ├── docker-compose.monitoring.yml
+│   └── monitoring/
+│       ├── prometheus.yml
+│       └── grafana/
+│           ├── dashboards/rail-split-router.json
+│           └── provisioning/{datasources/prometheus.yml,dashboards/dashboards.yml}
 ├── docs/
 │   ├── ARCHITECTURE.md
 │   ├── INTERVIEW_PREP.md
@@ -144,8 +185,10 @@ rail-split-router/
 │   ├── data/corridor_seed.json
 │   ├── scripts/
 │   │   ├── seed_corridor.py
+│   │   ├── validate_seed.py
 │   │   ├── smoke_check.py
 │   │   ├── bench_routing.py
+│   │   ├── bench_load.py
 │   │   └── verify_live.py
 │   ├── app/
 │   │   ├── cache.py
@@ -161,7 +204,8 @@ rail-split-router/
 │       ├── test_day3_monte_carlo.py
 │       ├── test_day4_api_hardening.py
 │       ├── test_day5_deployment.py
-│       └── test_day7_metrics.py
+│       ├── test_day7_metrics.py
+│       └── test_day8_invariants.py
 └── frontend/
     ├── Dockerfile
     ├── .dockerignore
